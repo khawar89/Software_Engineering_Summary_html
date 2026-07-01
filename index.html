@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Software Engineering — Interactive Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+/* ============================================================
+   CSS VARIABLES & RESET
+   ============================================================ */
+:root {
+  --bg:          #FBF8F1;
+  --bg-alt:      #F3EEE4;
+  --bg-card:     #FFFFFF;
+  --text:        #2C2416;
+  --text-muted:  #6B5B45;
+  --heading:     #3B2F1E;
+  --accent:      #2E7D32;
+  --accent-light:#C8E6C9;
+  --accent-text: #1B5E20;
+  --border:      #D4C9A8;
+  --gold:        #B8A86E;
+  --warn:        #E65100;
+  --warn-light:  #FFF3E0;
+  --info:        #1565C0;
+  --info-light:  #E3F2FD;
+  --shadow:      0 2px 12px rgba(60,40,10,.10);
+  --radius:      10px;
+  --sidebar-w:   280px;
+  --transition:  .22s ease;
+}
+body.dark {
+  --bg:          #1A1612;
+  --bg-alt:      #221D17;
+  --bg-card:     #2A2318;
+  --text:        #E8DCC8;
+  --text-muted:  #A0907A;
+  --heading:     #F0E0C0;
+  --accent:      #81C784;
+  --accent-light:#1B5E20;
+  --accent-text: #A5D6A7;
+  --border:      #3D3020;
+  --gold:        #D4A84B;
+  --warn:        #FFAB40;
+  --warn-light:  #2E1A00;
+  --info:        #64B5F6;
+  --info-light:  #0D2744;
+  --shadow:      0 2px 16px rgba(0,0,0,.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.75;
+  transition:background var(--transition),color var(--transition);
+}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ============================================================
+   PRINT STYLES
+   ============================================================ */
+@media print{
+  #sidebar,#topbar,.collapse-btn,.progress-check,.back-top,
+  #flashcard-section,.no-print{display:none!important;}
+  #main{margin-left:0!important;padding:10px!important;}
+  .section-content{display:block!important;max-height:none!important;}
+  body{background:#fff;color:#000;font-size:11pt;}
+  h2{page-break-before:always;}
+  .qa-answer{display:block!important;}
+  .mermaid svg{max-width:100%!important;}
+}
+
+/* ============================================================
+   TOP BAR
+   ============================================================ */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:60px;
+  background:var(--bg-card);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  padding:0 16px;z-index:1000;
+  box-shadow:var(--shadow);
+  transition:background var(--transition),border-color var(--transition);
+}
+#topbar h1{
+  font-family:'Lora',serif;font-size:1.05rem;
+  font-weight:600;color:var(--heading);
+  white-space:nowrap;flex-shrink:0;
+}
+#topbar h1 span{color:var(--accent);}
+#search-wrap{flex:1;max-width:360px;position:relative;}
+#search-input{
+  width:100%;padding:7px 12px 7px 34px;
+  border:1.5px solid var(--border);border-radius:20px;
+  background:var(--bg-alt);color:var(--text);
+  font-size:.88rem;outline:none;
+  transition:border-color var(--transition);
+}
+#search-input:focus{border-color:var(--accent);}
+#search-wrap::before{
+  content:'🔍';position:absolute;left:10px;top:50%;
+  transform:translateY(-50%);font-size:.85rem;pointer-events:none;
+}
+.topbar-btn{
+  padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);
+  background:var(--bg-alt);color:var(--text);cursor:pointer;
+  font-size:.82rem;font-weight:500;
+  transition:all var(--transition);white-space:nowrap;
+}
+.topbar-btn:hover{background:var(--accent-light);border-color:var(--accent);color:var(--accent-text);}
+#expand-all-btn{background:var(--accent-light);border-color:var(--accent);color:var(--accent-text);}
+#progress-bar-wrap{
+  position:fixed;top:60px;left:0;right:0;height:3px;
+  background:var(--border);z-index:999;
+}
+#progress-bar{height:100%;background:var(--accent);width:0%;transition:width .4s;}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+#sidebar{
+  position:fixed;top:63px;left:0;bottom:0;
+  width:var(--sidebar-w);overflow-y:auto;
+  background:var(--bg-alt);
+  border-right:1px solid var(--border);
+  padding:16px 0 80px;z-index:900;
+  transition:background var(--transition),transform var(--transition);
+}
+#sidebar::-webkit-scrollbar{width:4px;}
+#sidebar::-webkit-scrollbar-track{background:transparent;}
+#sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+.sidebar-heading{
+  font-size:.7rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text-muted);
+  padding:4px 20px 8px;margin-top:10px;
+}
+.toc-item{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 16px 6px 20px;cursor:pointer;
+  font-size:.83rem;color:var(--text-muted);
+  border-left:3px solid transparent;
+  transition:all var(--transition);
+}
+.toc-item:hover{background:var(--bg-card);color:var(--text);}
+.toc-item.active{
+  border-left-color:var(--accent);
+  background:var(--bg-card);color:var(--accent-text);font-weight:600;
+}
+.toc-item .toc-check{
+  width:14px;height:14px;accent-color:var(--accent);
+  cursor:pointer;flex-shrink:0;
+}
+.toc-sub{padding-left:32px;font-size:.79rem;}
+#sidebar-toggle{
+  display:none;position:fixed;top:68px;left:8px;
+  width:34px;height:34px;border-radius:50%;
+  background:var(--accent);color:#fff;border:none;
+  font-size:1rem;cursor:pointer;z-index:950;
+  box-shadow:var(--shadow);
+}
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+#main{
+  margin-left:var(--sidebar-w);
+  margin-top:63px;
+  padding:32px 40px 80px;
+  max-width:calc(var(--sidebar-w) + 860px);
+  transition:margin var(--transition);
+}
+.content-inner{max-width:820px;margin:0 auto;}
+
+/* ============================================================
+   MODULE / SECTION HEADERS
+   ============================================================ */
+.module{
+  margin-bottom:56px;
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  border:1px solid var(--border);
+  background:var(--bg-card);
+  transition:background var(--transition),border-color var(--transition);
+}
+.module-header{
+  display:flex;align-items:center;gap:12px;
+  padding:20px 24px;
+  background:linear-gradient(135deg,var(--bg-alt) 0%,var(--bg-card) 100%);
+  border-bottom:1px solid var(--border);
+  cursor:pointer;user-select:none;
+}
+.module-icon{
+  width:40px;height:40px;border-radius:10px;
+  background:var(--accent-light);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;flex-shrink:0;
+}
+.module-header h2{
+  font-family:'Lora',serif;font-size:1.25rem;
+  font-weight:600;color:var(--heading);flex:1;
+}
+.module-header .module-num{
+  font-size:.75rem;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--gold);
+}
+.collapse-btn{
+  background:none;border:none;cursor:pointer;
+  color:var(--text-muted);font-size:1rem;
+  padding:4px;border-radius:6px;
+  transition:transform var(--transition),color var(--transition);
+}
+.collapse-btn:hover{color:var(--accent);}
+.collapse-btn.collapsed{transform:rotate(-90deg);}
+.progress-check{
+  width:16px;height:16px;accent-color:var(--accent);
+  cursor:pointer;flex-shrink:0;
+}
+.module-body{
+  padding:28px 32px;
+  transition:all var(--transition);
+  overflow:hidden;
+}
+.module-body.collapsed{display:none;}
+
+/* ============================================================
+   TOPICS & SUBSECTIONS
+   ============================================================ */
+.topic{
+  margin-bottom:36px;
+  padding-bottom:28px;
+  border-bottom:1px solid var(--border);
+}
+.topic:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.topic h3{
+  font-family:'Lora',serif;font-size:1.1rem;
+  font-weight:600;color:var(--heading);
+  margin-bottom:12px;padding-bottom:6px;
+  border-bottom:2px solid var(--accent-light);
+  display:flex;align-items:center;gap:8px;
+}
+.topic h3::before{
+  content:'';width:4px;height:18px;
+  background:var(--accent);border-radius:2px;display:inline-block;
+}
+.topic h4{
+  font-size:.95rem;font-weight:600;
+  color:var(--heading);margin:18px 0 8px;
+}
+p{margin-bottom:12px;}
+ul,ol{padding-left:22px;margin-bottom:12px;}
+li{margin-bottom:5px;}
+
+/* ============================================================
+   KEY TERMS
+   ============================================================ */
+.key-term{
+  background:var(--accent-light);
+  color:var(--accent-text);
+  padding:1px 6px;border-radius:4px;
+  font-weight:500;cursor:help;
+  border-bottom:1.5px dashed var(--accent);
+  position:relative;display:inline-block;
+}
+.tooltip-box{
+  visibility:hidden;opacity:0;
+  position:absolute;bottom:calc(100% + 8px);left:50%;
+  transform:translateX(-50%);
+  background:var(--heading);color:#fff;
+  padding:8px 12px;border-radius:8px;
+  font-size:.8rem;line-height:1.5;
+  width:220px;z-index:500;
+  pointer-events:none;
+  transition:opacity .2s;
+  box-shadow:var(--shadow);
+}
+.tooltip-box::after{
+  content:'';position:absolute;top:100%;left:50%;
+  transform:translateX(-50%);
+  border:5px solid transparent;border-top-color:var(--heading);
+}
+.key-term:hover .tooltip-box,
+.key-term:focus .tooltip-box{visibility:visible;opacity:1;}
+
+/* ============================================================
+   EXAM FLAGS & CALLOUTS
+   ============================================================ */
+.exam-flag{
+  background:var(--warn-light);border-left:4px solid var(--warn);
+  border-radius:0 var(--radius) var(--radius) 0;
+  padding:12px 16px;margin:16px 0;
+  font-size:.88rem;
+}
+.exam-flag::before{content:'⭐ EXAM FAVOURITE — ';font-weight:700;color:var(--warn);}
+.callout{
+  background:var(--info-light);border-left:4px solid var(--info);
+  border-radius:0 var(--radius) var(--radius) 0;
+  padding:12px 16px;margin:16px 0;font-size:.88rem;
+}
+.callout.tip::before{content:'💡 TIP — ';font-weight:700;color:var(--info);}
+.callout.memory::before{content:'🧠 MEMORY AID — ';font-weight:700;color:var(--info);}
+.callout.connect::before{content:'🔗 CONNECTION — ';font-weight:700;color:var(--info);}
+.definition-box{
+  background:var(--accent-light);border:1px solid var(--accent);
+  border-radius:var(--radius);padding:14px 18px;margin:14px 0;
+}
+.definition-box .def-label{
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent-text);margin-bottom:4px;
+}
+.formula-box{
+  background:var(--bg-alt);border:1px solid var(--gold);
+  border-radius:var(--radius);padding:14px 18px;margin:14px 0;
+  font-family:monospace;font-size:.9rem;
+  text-align:center;
+}
+.formula-box .formula-label{
+  font-size:.72rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:8px;font-family:'Inter',sans-serif;
+}
+
+/* ============================================================
+   COMPARISON TABLES
+   ============================================================ */
+.table-wrap{overflow-x:auto;margin:16px 0;}
+table{width:100%;border-collapse:collapse;font-size:.87rem;}
+thead{background:var(--accent-light);}
+thead th{
+  padding:10px 14px;text-align:left;
+  font-weight:700;color:var(--accent-text);
+  border-bottom:2px solid var(--accent);
+}
+tbody tr{transition:background var(--transition);}
+tbody tr:nth-child(even){background:var(--bg-alt);}
+tbody tr:hover{background:var(--accent-light);}
+td{padding:9px 14px;border-bottom:1px solid var(--border);vertical-align:top;}
+
+/* ============================================================
+   Q&A DRAWERS
+   ============================================================ */
+.qa-section{
+  background:var(--bg-alt);border-radius:var(--radius);
+  padding:20px 22px;margin-top:24px;
+  border:1px solid var(--border);
+}
+.qa-section h4{
+  font-size:.78rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:14px;
+}
+.qa-item{margin-bottom:10px;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+.qa-question{
+  padding:11px 16px;cursor:pointer;font-weight:500;
+  background:var(--bg-card);font-size:.88rem;
+  display:flex;justify-content:space-between;align-items:center;
+  transition:background var(--transition);user-select:none;
+}
+.qa-question:hover{background:var(--accent-light);}
+.qa-question::after{content:'▶';font-size:.7rem;color:var(--text-muted);transition:transform .2s;}
+.qa-item.open .qa-question::after{transform:rotate(90deg);}
+.qa-answer{
+  display:none;padding:12px 16px;
+  background:var(--bg-card);
+  border-top:1px solid var(--border);
+  font-size:.87rem;line-height:1.7;
+}
+.qa-item.open .qa-answer{display:block;}
+
+/* ============================================================
+   KEY TAKEAWAYS
+   ============================================================ */
+.takeaways{
+  background:linear-gradient(135deg,var(--accent-light),var(--bg-alt));
+  border-radius:var(--radius);padding:18px 22px;margin-top:24px;
+  border:1px solid var(--accent);
+}
+.takeaways h4{
+  font-size:.78rem;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent-text);margin-bottom:10px;
+}
+.takeaways ul{list-style:none;padding:0;}
+.takeaways li{padding-left:20px;position:relative;margin-bottom:6px;font-size:.88rem;}
+.takeaways li::before{content:'✓ ';color:var(--accent);font-weight:700;position:absolute;left:0;}
+
+/* ============================================================
+   MERMAID DIAGRAMS
+   ============================================================ */
+.diagram-wrap{
+  background:var(--bg-alt);border-radius:var(--radius);
+  padding:20px;margin:16px 0;border:1px solid var(--border);
+  overflow-x:auto;text-align:center;
+}
+.diagram-wrap p.diagram-caption{
+  font-size:.78rem;color:var(--text-muted);margin-top:10px;
+  font-style:italic;text-align:center;
+}
+
+/* ============================================================
+   FLASHCARDS
+   ============================================================ */
+#flashcard-section{
+  margin-bottom:56px;
+}
+.flashcard-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:16px;margin-top:16px;
+}
+.flashcard{
+  perspective:800px;cursor:pointer;
+  height:140px;
+}
+.flashcard-inner{
+  position:relative;width:100%;height:100%;
+  transform-style:preserve-3d;
+  transition:transform .55s cubic-bezier(.4,0,.2,1);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg);}
+.flashcard-front,.flashcard-back{
+  position:absolute;width:100%;height:100%;
+  backface-visibility:hidden;border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;text-align:center;
+}
+.flashcard-front{
+  background:var(--accent-light);
+  border:2px solid var(--accent);
+  font-weight:600;color:var(--accent-text);font-size:.9rem;
+}
+.flashcard-back{
+  background:var(--bg-card);border:2px solid var(--gold);
+  transform:rotateY(180deg);font-size:.78rem;line-height:1.5;
+  color:var(--text);overflow-y:auto;
+}
+
+/* ============================================================
+   BACK TO TOP
+   ============================================================ */
+#back-top{
+  position:fixed;bottom:28px;right:24px;
+  width:44px;height:44px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  border:none;cursor:pointer;font-size:1.2rem;
+  opacity:0;pointer-events:none;
+  box-shadow:var(--shadow);
+  transition:opacity var(--transition),transform var(--transition);
+  z-index:800;
+}
+#back-top.visible{opacity:1;pointer-events:all;}
+#back-top:hover{transform:translateY(-3px);}
+
+/* ============================================================
+   SEARCH HIGHLIGHT
+   ============================================================ */
+mark.search-hl{
+  background:#FFE082;color:#000;
+  border-radius:2px;padding:0 2px;
+}
+
+/* ============================================================
+   HOW-TO BANNER
+   ============================================================ */
+#howto{
+  background:var(--bg-card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px 26px;
+  margin-bottom:36px;box-shadow:var(--shadow);
+}
+#howto h2{
+  font-family:'Lora',serif;font-size:1.1rem;
+  color:var(--heading);margin-bottom:12px;
+}
+.feature-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  gap:10px;margin-top:12px;
+}
+.feature-item{
+  background:var(--bg-alt);border-radius:8px;
+  padding:10px 12px;font-size:.82rem;
+  border:1px solid var(--border);
+}
+.feature-item strong{display:block;color:var(--accent-text);margin-bottom:2px;}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:900px){
+  :root{--sidebar-w:0px;}
+  #sidebar{transform:translateX(-280px);width:280px;}
+  #sidebar.open{transform:translateX(0);}
+  #sidebar-toggle{display:flex;align-items:center;justify-content:center;}
+  #main{margin-left:0;padding:20px 16px 80px;}
+}
+@media(max-width:600px){
+  #topbar h1{display:none;}
+  .flashcard-grid{grid-template-columns:1fr 1fr;}
+}
+
+/* code blocks */
+code{
+  background:var(--bg-alt);border:1px solid var(--border);
+  border-radius:4px;padding:1px 5px;
+  font-size:.83em;font-family:monospace;
+}
+pre{
+  background:var(--bg-alt);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px 16px;
+  overflow-x:auto;font-size:.83rem;margin:12px 0;
+}
+pre code{background:none;border:none;padding:0;}
+
+/* progress done strikethrough on sidebar */
+.toc-item.done{text-decoration:line-through;opacity:.6;}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TOP BAR
+     ============================================================ -->
+<nav id="topbar" role="banner">
+  <button id="sidebar-toggle" aria-label="Toggle sidebar" onclick="toggleSidebar()">☰</button>
+  <h1>SE Study Guide</h1>
+  <div id="search-wrap">
+    <input id="search-input" type="search" placeholder="Search topics, terms, definitions…" aria-label="Search study guide" oninput="doSearch(this.value)">
+  </div>
+  <button class="topbar-btn no-print" id="expand-all-btn" onclick="expandAll()">⊕ Expand All</button>
+  <button class="topbar-btn no-print" onclick="collapseAll()">⊖ Collapse All</button>
+  <button class="topbar-btn no-print" id="dark-btn" onclick="toggleDark()" aria-label="Toggle dark mode">🌙 Dark</button>
+  <button class="topbar-btn no-print" onclick="window.print()" aria-label="Print guide">🖨 Print</button>
+</nav>
+<div id="progress-bar-wrap" aria-hidden="true"><div id="progress-bar"></div></div>
+
+<!-- ============================================================
+     SIDEBAR
+     ============================================================ -->
+<aside id="sidebar" role="navigation" aria-label="Table of Contents">
+  <div class="sidebar-heading">Course Overview</div>
+  <div class="toc-item" onclick="scrollTo('howto')">
+    <span>📖 How to Use This Guide</span>
+  </div>
+  <div class="toc-item" onclick="scrollTo('flashcard-section')">
+    <span>🃏 Flashcards</span>
+  </div>
+
+  <div class="sidebar-heading">Modules</div>
+
+  <div class="toc-item" id="toc-m1" onclick="scrollTo('m1')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m1" onclick="markDone(event,'m1')" aria-label="Mark Module 1 done">
+    <span>M1 · Intro to Software Engineering</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m1-crisis')"><span>Software Crisis</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m1-def')"><span>Definitions</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m1-attr')"><span>Good Software Attributes</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m1-ethics')"><span>Professional Ethics</span></div>
+
+  <div class="toc-item" id="toc-m2" onclick="scrollTo('m2')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m2" onclick="markDone(event,'m2')" aria-label="Mark Module 2 done">
+    <span>M2 · SDLC &amp; SE Framework</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m2-sdlc')"><span>SDLC Phases</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m2-framework')"><span>SE Framework</span></div>
+
+  <div class="toc-item" id="toc-m3" onclick="scrollTo('m3')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m3" onclick="markDone(event,'m3')" aria-label="Mark Module 3 done">
+    <span>M3 · Process Models</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m3-waterfall')"><span>Waterfall</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m3-proto')"><span>Prototyping</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m3-incremental')"><span>Incremental</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m3-spiral')"><span>Spiral</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m3-compare')"><span>Comparison Table</span></div>
+
+  <div class="toc-item" id="toc-m4" onclick="scrollTo('m4')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m4" onclick="markDone(event,'m4')" aria-label="Mark Module 4 done">
+    <span>M4 · Agile, XP &amp; Scrum</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m4-manifesto')"><span>Agile Manifesto</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m4-xp')"><span>Extreme Programming</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m4-scrum')"><span>Scrum Framework</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m4-rad')"><span>RAD Model</span></div>
+
+  <div class="toc-item" id="toc-m5" onclick="scrollTo('m5')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m5" onclick="markDone(event,'m5')" aria-label="Mark Module 5 done">
+    <span>M5 · Requirements Engineering</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m5-elicitation')"><span>Elicitation Techniques</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m5-validation')"><span>Validation</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m5-management')"><span>Management</span></div>
+
+  <div class="toc-item" id="toc-m6" onclick="scrollTo('m6')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m6" onclick="markDone(event,'m6')" aria-label="Mark Module 6 done">
+    <span>M6 · Software Testing</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m6-concepts')"><span>Core Concepts</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m6-lifecycle')"><span>Testing Life Cycle</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m6-types')"><span>BB / WB Testing</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m6-levels')"><span>Testing Levels</span></div>
+
+  <div class="toc-item" id="toc-m7" onclick="scrollTo('m7')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m7" onclick="markDone(event,'m7')" aria-label="Mark Module 7 done">
+    <span>M7 · Project Management</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m7-activities')"><span>PM Activities</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m7-pmbok')"><span>PMBOK 9 Areas</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m7-scheduling')"><span>Scheduling</span></div>
+
+  <div class="toc-item" id="toc-m8" onclick="scrollTo('m8')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m8" onclick="markDone(event,'m8')" aria-label="Mark Module 8 done">
+    <span>M8 · PERT / CPM</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m8-cpm')"><span>CPM Algorithm</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m8-example')"><span>Worked Example</span></div>
+
+  <div class="toc-item" id="toc-m9" onclick="scrollTo('m9')">
+    <input type="checkbox" class="toc-check progress-check" data-id="m9" onclick="markDone(event,'m9')" aria-label="Mark Module 9 done">
+    <span>M9 · COCOMO Estimation</span>
+  </div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m9-formula')"><span>Formulas &amp; Constants</span></div>
+  <div class="toc-item toc-sub" onclick="scrollTo('m9-example')"><span>Worked Example</span></div>
+
+  <div style="padding:14px 20px;font-size:.78rem;color:var(--text-muted);border-top:1px solid var(--border);margin-top:10px;">
+    Maintained by <a href="mailto:khawar89@gmail.com" style="color:inherit;">Khawar Naeem</a><br>
+    <a href="mailto:khawar89@gmail.com" style="color:inherit;">khawar89@gmail.com</a> ·
+    <a href="https://www.linkedin.com/in/khawar-naeem-203a6524/" target="_blank" rel="noopener" style="color:inherit;">LinkedIn</a>
+  </div>
+</aside>
+
+<!-- ============================================================
+     MAIN CONTENT
+     ============================================================ -->
+<main id="main" role="main">
+<div class="content-inner">
+
+<!-- HOW TO USE -->
+<div id="howto">
+  <h2>📖 How to Use This Study Guide</h2>
+  <p style="font-size:.9rem;color:var(--text-muted);margin-bottom:8px;">
+    Complete study notes for an undergraduate Software Engineering course, covering 9 modules from intro concepts through cost estimation.
+  </p>
+  <div class="feature-grid">
+    <div class="feature-item"><strong>🔍 Live Search</strong>Type in the search bar to find and highlight any term instantly.</div>
+    <div class="feature-item"><strong>⊕ Collapse/Expand</strong>Click any module header or use top buttons to manage sections.</div>
+    <div class="feature-item"><strong>☑ Progress Tracker</strong>Check boxes in the sidebar to mark topics as studied. Saved automatically.</div>
+    <div class="feature-item"><strong>🌙 Dark Mode</strong>Toggle for eye-friendly night study. Preference is remembered.</div>
+    <div class="feature-item"><strong>🃏 Flashcards</strong>Scroll to the Flashcards section and click a card to flip it.</div>
+    <div class="feature-item"><strong>▶ Q&amp;A Drawers</strong>Click any question below a module to reveal the model answer.</div>
+    <div class="feature-item"><strong>🖨 Print / PDF</strong>Click Print — all sidebars and buttons are hidden for a clean printout.</div>
+    <div class="feature-item"><strong>⭐ Exam Flags</strong>Orange boxes mark topics that are frequently tested in SE exams.</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MODULE 1 — INTRODUCTION TO SOFTWARE ENGINEERING
+     ============================================================ -->
+<section class="module" id="m1">
+  <div class="module-header" onclick="toggleModule('m1-body')">
+    <div class="module-icon">💻</div>
+    <div>
+      <div class="module-num">Module 1</div>
+      <h2>Introduction to Software Engineering</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m1" onclick="markDone(event,'m1')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m1-body">
+
+    <!-- Software Crisis -->
+    <div class="topic" id="m1-crisis">
+      <h3>The Software Crisis (1968)</h3>
+      <p>Before software engineering existed as a discipline, software was built like a "personal programming project" — no methodology, no documentation, no plan. By the late 1960s, this caused a global problem known as the <span class="key-term">Software Crisis<span class="tooltip-box">The situation in the 1960s–70s where software projects routinely ran over budget, delivered late, and failed to meet user needs due to lack of disciplined methods.</span></span>.</p>
+
+      <div class="definition-box">
+        <div class="def-label">Historical Context</div>
+        The 1968 NATO Conference in Garmisch, Germany was convened specifically to solve the software crisis. Its aim: treat software development as a rigorous engineering discipline.
+      </div>
+
+      <h4>Symptoms of the Software Crisis</h4>
+      <ul>
+        <li>The final software <strong>didn't fulfill the customer's needs</strong></li>
+        <li><strong>Hard to extend and improve</strong> — adding new functionality was nearly impossible</li>
+        <li><strong>Bad documentation</strong> and poor software design</li>
+        <li><strong>Bad quality</strong> — frequent errors, hard to use</li>
+        <li><strong>More time and costs than expected</strong> — ~50% of projects still overrun budget or schedule (Standish Group / Chaos Report 2006)</li>
+      </ul>
+
+      <div class="callout tip">Programming alone is NOT enough. "It is not enough to do your best; you must know what to do, and THEN do your best." — W. Edwards Deming</div>
+
+      <div class="exam-flag">The causes and symptoms of the software crisis are a common short-answer exam question. Memorize at least 4 symptoms.</div>
+    </div>
+
+    <!-- Definitions -->
+    <div class="topic" id="m1-def">
+      <h3>Definitions of Software Engineering</h3>
+
+      <div class="definition-box">
+        <div class="def-label">Fritz Bauer (1968 — the original)</div>
+        "The establishment and use of sound engineering principles in order to obtain economically developed software that is <strong>reliable</strong> and works <strong>efficiently</strong> on real machines."
+      </div>
+
+      <div class="definition-box">
+        <div class="def-label">Stephen Schach</div>
+        "A discipline whose aim is the production of quality software, delivered <strong>on time</strong>, within <strong>budget</strong>, and that satisfies its requirements."
+      </div>
+
+      <div class="definition-box">
+        <div class="def-label">IEEE 90 (Most widely accepted)</div>
+        "The application of a <strong>systematic, disciplined, quantifiable approach</strong> to the development, operation, and maintenance of software."
+      </div>
+
+      <div class="definition-box">
+        <div class="def-label">Simplified / Plain English</div>
+        "The study and application of methodologies to develop <strong>quality software</strong> that fulfills customer needs."
+      </div>
+
+      <h4>What Does SE Encompass?</h4>
+      <p>Software Engineering includes <em>all</em> aspects of software production:</p>
+      <ul>
+        <li>Programming languages and design</li>
+        <li>Software design techniques and tools</li>
+        <li>Testing and maintenance</li>
+        <li>Project management and risk management</li>
+        <li>Software quality assurance</li>
+      </ul>
+
+      <h4>SE vs. Computer Science</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Computer Science</th><th>Software Engineering</th></tr></thead>
+          <tbody>
+            <tr><td>Focuses on <strong>theory and fundamentals</strong></td><td>Focuses on <strong>practical development</strong> of software</td></tr>
+            <tr><td>Algorithms, computation theory, compilers, AI</td><td>Project management, design, testing, risk management</td></tr>
+            <tr><td>Asks "What can be computed?"</td><td>Asks "How do we build reliable software efficiently?"</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Software Engineering Objectives</h4>
+      <p>The goal is to produce software that is:</p>
+      <ul>
+        <li><strong>On time</strong> — delivered at the established date</li>
+        <li><strong>Reliable</strong> — doesn't crash; dependable</li>
+        <li><strong>Complete</strong> — good documentation, fulfills customer needs, maintainable</li>
+      </ul>
+
+      <div class="callout memory">Memory aid for SE objectives: <strong>ORC</strong> — On-time, Reliable, Complete.</div>
+    </div>
+
+    <!-- Good Software Attributes -->
+    <div class="topic" id="m1-attr">
+      <h3>Essential Attributes of Good Software</h3>
+      <p>A well-engineered software product must exhibit these four characteristics (from Sommerville):</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Attribute</th><th>Description</th><th>Why It Matters</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Maintainability</strong></td>
+              <td>Software can be evolved to meet changing customer needs</td>
+              <td>Software <em>always</em> changes — the business environment changes, regulations change</td>
+            </tr>
+            <tr>
+              <td><strong>Dependability &amp; Security</strong></td>
+              <td>Includes reliability, security, and safety. Should not cause physical or economic damage on failure</td>
+              <td>Malicious users must not damage the system; failure must be graceful</td>
+            </tr>
+            <tr>
+              <td><strong>Efficiency</strong></td>
+              <td>Does not make wasteful use of memory, CPU cycles; includes responsiveness and processing time</td>
+              <td>Poor efficiency frustrates users and wastes resources</td>
+            </tr>
+            <tr>
+              <td><strong>Acceptability</strong></td>
+              <td>Understandable, usable, and compatible with other systems the users use</td>
+              <td>Software the users can't use or don't accept is worthless</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exam-flag">Know these 4 attributes (MDEA) and be able to describe each. Common 4-mark question.</div>
+
+      <h4>The Balancing Act</h4>
+      <p>Software Engineering is fundamentally a <span class="key-term">balancing act<span class="tooltip-box">The need to trade off competing requirements such as cost vs. reliability, efficiency vs. usability, and speed vs. correctness.</span></span>. Requirements often <em>conflict</em>:</p>
+      <ul>
+        <li>Cost vs. Efficiency</li>
+        <li>Cost vs. Reliability</li>
+        <li>Efficiency vs. User-interface quality</li>
+      </ul>
+      <p>A software engineer must analyze these conflicts and strike the right balance for their specific context.</p>
+
+      <h4>Importance of Software Engineering</h4>
+      <ul>
+        <li>Economies of developed nations <strong>depend on software</strong></li>
+        <li>Systems in transportation, medical, military, entertainment are all software-controlled</li>
+        <li>Software expenditure is a significant fraction of <strong>GDP</strong> in all developed countries</li>
+        <li>Most software costs come from <strong>changing and maintaining</strong> it after release — not initial development</li>
+        <li>SE methods are <em>cheaper in the long run</em> than ad-hoc programming</li>
+      </ul>
+    </div>
+
+    <!-- Professional Ethics -->
+    <div class="topic" id="m1-ethics">
+      <h3>Professional &amp; Ethical Responsibility</h3>
+      <p>Software engineers have wider responsibilities than just technical skills. Ethical behavior goes beyond simply following the law.</p>
+
+      <h4>Key Issues of Professional Responsibility</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Issue</th><th>Obligation</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Confidentiality</strong></td><td>Respect confidentiality of employers/clients whether or not a formal agreement exists</td></tr>
+            <tr><td><strong>Competence</strong></td><td>Do not misrepresent your competence; do not accept work disproportionate to your skills</td></tr>
+            <tr><td><strong>Intellectual Property</strong></td><td>Be aware of patents, copyrights; protect the IP of employers and clients</td></tr>
+            <tr><td><strong>Computer Misuse</strong></td><td>Do not use technical skills to misuse others' computers — from trivial (game-playing at work) to serious (distributing viruses)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Takeaways & Q&A -->
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 1</h4>
+      <ul>
+        <li>The software crisis (1968) proved that programming alone is insufficient; systematic methods are essential</li>
+        <li>SE = systematic, disciplined, quantifiable approach to software development (IEEE)</li>
+        <li>Good software is Maintainable, Dependable, Efficient, and Acceptable</li>
+        <li>SE involves trade-offs — there is never a perfect solution, only an optimal balance</li>
+        <li>Ethical responsibility is a core part of professional SE practice</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. Define software engineering according to IEEE. What problem does it solve?</div>
+        <div class="qa-answer">IEEE defines SE as "the application of a systematic, disciplined, quantifiable approach to the development, operation, and maintenance of software." It solves the software crisis — the historical tendency for software projects to be delivered late, over budget, unreliable, and failing to meet user needs.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. List four essential attributes of good software and briefly describe each.</div>
+        <div class="qa-answer"><strong>Maintainability</strong> — can be evolved to meet changing needs. <strong>Dependability</strong> — reliable, secure, safe. <strong>Efficiency</strong> — doesn't waste memory or CPU. <strong>Acceptability</strong> — understandable and usable by its intended users.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. What is the "balancing act" in software engineering? Give an example of a conflicting requirement pair.</div>
+        <div class="qa-answer">SE requires balancing competing qualities such as cost, reliability, efficiency, and usability. Example conflict: high reliability (e.g., extensive testing, redundancy) increases cost; a tight budget may force trade-offs on reliability.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">4. Scenario: A client asks you to build a feature you believe you lack the expertise to implement correctly. What is the ethical obligation?</div>
+        <div class="qa-answer">Under the competence principle, you must not misrepresent your level of competence. You should inform the client honestly, either decline the work, upskill first, or bring in a more experienced colleague.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODULE 2 — SDLC & SE FRAMEWORK
+     ============================================================ -->
+<section class="module" id="m2">
+  <div class="module-header" onclick="toggleModule('m2-body')">
+    <div class="module-icon">🔄</div>
+    <div>
+      <div class="module-num">Module 2</div>
+      <h2>Software Development &amp; SDLC</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m2" onclick="markDone(event,'m2')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m2-body">
+
+    <div class="topic">
+      <h3>Construction vs. Management</h3>
+      <p>Software development splits into two fundamental parts:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Construction Activities</th><th>Management Activities</th></tr></thead>
+          <tbody>
+            <tr><td>Directly related to building the software</td><td>"Umbrella" activities that support construction</td></tr>
+            <tr><td>Requirement Gathering</td><td>Project Planning &amp; Management</td></tr>
+            <tr><td>Design Development</td><td>Configuration Management</td></tr>
+            <tr><td>Coding / Implementation</td><td>Software Quality Assurance (SQA)</td></tr>
+            <tr><td>Testing</td><td>Installation and Training</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Analogy:</strong> Construction is like building the house — laying bricks, wiring electricity. Management is like the project coordinator — scheduling workers, ordering materials, ensuring quality.</p>
+    </div>
+
+    <div class="topic" id="m2-framework">
+      <h3>Software Engineering Framework</h3>
+      <p>The SE framework has three pillars, all oriented around a central <strong>Quality Focus</strong>:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pillar</th><th>What It Is</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Processes</strong></td><td>Define tasks to be performed and their order at each milestone</td><td>Provides structure and repeatability</td></tr>
+            <tr><td><strong>Methods</strong></td><td>Technical "how-to's" — more than one method may exist for a task</td><td>Provides the technical procedures for each task</td></tr>
+            <tr><td><strong>Tools</strong></td><td>Automated or semi-automated support for processes and methods</td><td>Increases speed and reduces human error</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>All three are built on a <span class="key-term">Quality Focus<span class="tooltip-box">The overarching commitment that every process, method, and tool in SE must ultimately serve the goal of producing quality software.</span></span> — the demand that quality be embedded in every process.</p>
+    </div>
+
+    <div class="topic">
+      <h3>Four Fundamental Software Process Activities</h3>
+      <p>All software processes — regardless of model — must include these four activities:</p>
+      <ol>
+        <li><strong>Software Specification</strong> — Define functionality and operational constraints (requirements phase)</li>
+        <li><strong>Software Design &amp; Implementation</strong> — Produce software meeting the specification</li>
+        <li><strong>Software Validation</strong> — Validate that the software does what the customer wants (testing, QA)</li>
+        <li><strong>Software Evolution</strong> — Evolve software to meet changing customer needs (maintenance/enhancement)</li>
+      </ol>
+      <div class="callout memory">Mnemonic: <strong>SDVE</strong> — Specify, Design, Validate, Evolve.</div>
+    </div>
+
+    <div class="topic" id="m2-sdlc">
+      <h3>Software Development Life Cycle (SDLC)</h3>
+      <p>The <span class="key-term">SDLC<span class="tooltip-box">Software Development Life Cycle — a structured sequence of phases used to plan, create, test, and deploy software.</span></span> breaks development into a sequence of phases. Every process model is an implementation of the SDLC concept.</p>
+
+      <div class="diagram-wrap">
+        <div class="mermaid">
+graph TD
+    A["1️⃣ Requirement Gathering"] --> B["2️⃣ Requirement Analysis &amp; Specification"]
+    B --> C["3️⃣ System Design"]
+    C --> D["4️⃣ Coding / Implementation"]
+    D --> E["5️⃣ Testing"]
+    E --> F["6️⃣ Deployment"]
+    F --> G["7️⃣ Maintenance"]
+    G -.->|"Change requests"| A
+
+    style A fill:#C8E6C9,stroke:#2E7D32,color:#1B5E20
+    style B fill:#C8E6C9,stroke:#2E7D32,color:#1B5E20
+    style C fill:#DCEDC8,stroke:#558B2F,color:#33691E
+    style D fill:#F0F4C3,stroke:#9E9D24,color:#827717
+    style E fill:#FFF9C4,stroke:#F9A825,color:#E65100
+    style F fill:#FFE0B2,stroke:#EF6C00,color:#BF360C
+    style G fill:#FFCCBC,stroke:#D84315,color:#BF360C
+        </div>
+        <p class="diagram-caption">SDLC — The complete software development life cycle. Maintenance feeds back into requirements as the system evolves.</p>
+      </div>
+
+      <h4>SDLC Phase Descriptions</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>What Happens</th><th>Output / Deliverable</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirement Gathering</strong></td><td>Identify what the customer needs; collect stakeholder requirements</td><td>Requirements list / SRS</td></tr>
+            <tr><td><strong>Analysis &amp; Specification</strong></td><td>Analyze feasibility, resolve conflicts, document formally</td><td>Software Requirements Specification (SRS)</td></tr>
+            <tr><td><strong>Design</strong></td><td>Translate requirements into architecture, components, interfaces, data structures</td><td>Design Document (HLD + LLD)</td></tr>
+            <tr><td><strong>Coding</strong></td><td>Implement the design in the chosen programming language</td><td>Source code</td></tr>
+            <tr><td><strong>Testing</strong></td><td>Verify and validate the software against requirements</td><td>Test reports, bug lists</td></tr>
+            <tr><td><strong>Deployment</strong></td><td>Release software to the production environment</td><td>Deployed system</td></tr>
+            <tr><td><strong>Maintenance</strong></td><td>Fix bugs, enhance features, adapt to environmental changes</td><td>Updated system; change requests</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exam-flag">SDLC phases are asked frequently. Know the correct order and what each phase produces.</div>
+
+      <h4>Why Process Models?</h4>
+      <p>Symptoms showing why models are needed:</p>
+      <ul>
+        <li>Scheduled time and cost exceeded</li>
+        <li>User expectations not met</li>
+        <li>Poor quality deliverables</li>
+      </ul>
+      <p>A <span class="key-term">software process model<span class="tooltip-box">An abstract representation of a software process. It provides a roadmap — a framework of activities, milestones, and work products.</span></span> is not a perfect recipe, but a roadmap that can be adapted to specific project needs. Available models include: Build-and-Fix, Waterfall, Prototyping, Incremental, Spiral, RAD, and Agile.</p>
+    </div>
+
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 2</h4>
+      <ul>
+        <li>Software development = Construction (building) + Management (coordinating)</li>
+        <li>SE Framework: Quality Focus → Processes → Methods → Tools</li>
+        <li>All processes include: Specification, Design, Validation, Evolution</li>
+        <li>SDLC provides the phase-by-phase roadmap for any software project</li>
+        <li>Process models exist because ad-hoc development leads to cost overruns and quality failures</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. What is the difference between construction and management activities in SE?</div>
+        <div class="qa-answer">Construction activities directly produce the software (requirements, design, coding, testing). Management activities are "umbrella" activities that support construction — project planning, configuration management, quality assurance, and installation/training.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. List the four fundamental software process activities and give one example for each.</div>
+        <div class="qa-answer">1. <strong>Specification</strong> — Writing an SRS document. 2. <strong>Design &amp; Implementation</strong> — Drawing class diagrams and writing code. 3. <strong>Validation</strong> — Running unit tests, conducting UAT. 4. <strong>Evolution</strong> — Patching bugs after deployment, adding new features based on customer feedback.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. Why are software process models needed?</div>
+        <div class="qa-answer">Without models, software development is ad hoc — leading to projects that exceed schedule and budget, fail to meet user needs, and produce poor quality. Process models provide a structured roadmap that can be followed and adapted, making outcomes more predictable and manageable.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODULE 3 — SOFTWARE PROCESS MODELS
+     ============================================================ -->
+<section class="module" id="m3">
+  <div class="module-header" onclick="toggleModule('m3-body')">
+    <div class="module-icon">🏗️</div>
+    <div>
+      <div class="module-num">Module 3</div>
+      <h2>Software Process Models</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m3" onclick="markDone(event,'m3')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m3-body">
+
+    <div class="topic">
+      <h3>Build-and-Fix Model (Baseline — the wrong approach)</h3>
+      <p>The simplest "model" — write code, fix it until it works. There is <em>no design, no planning, no formal process</em>.</p>
+      <ul>
+        <li><strong>Problem:</strong> Works for tiny scripts; falls apart for anything beyond ~200 lines</li>
+        <li>Code becomes unmaintainable; no documentation; no requirements baseline</li>
+        <li>This is what the software crisis was caused by</li>
+      </ul>
+    </div>
+
+    <div class="topic" id="m3-waterfall">
+      <h3>Waterfall Model</h3>
+      <p>The first formal model (Royce, 1970). Phases flow downward like a waterfall — each phase must be <strong>completed and approved</strong> before the next begins.</p>
+
+      <div class="diagram-wrap">
+        <div class="mermaid">
+graph TD
+    A["📋 Requirements Definition"] --> B["🏛 System &amp; Software Design"]
+    B --> C["💻 Implementation &amp; Unit Testing"]
+    C --> D["🔗 Integration &amp; System Testing"]
+    D --> E["🚀 Operation &amp; Maintenance"]
+
+    style A fill:#C8E6C9,stroke:#2E7D32,color:#1B5E20
+    style B fill:#BBDEFB,stroke:#1565C0,color:#0D47A1
+    style C fill:#FFF9C4,stroke:#F9A825,color:#E65100
+    style D fill:#FFE0B2,stroke:#EF6C00,color:#BF360C
+    style E fill:#F8BBD9,stroke:#C2185B,color:#880E4F
+        </div>
+        <p class="diagram-caption">Waterfall Model — Sequential phases. No looping back (in the pure version).</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Phase</th><th>Activity</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Requirements Definition</strong></td><td>All system services, constraints, and goals are established and documented</td></tr>
+            <tr><td><strong>System &amp; Software Design</strong></td><td>Partitions requirements to hardware/software; establishes overall system architecture</td></tr>
+            <tr><td><strong>Implementation &amp; Unit Testing</strong></td><td>Design is realised as a set of programs/units; each unit is verified</td></tr>
+            <tr><td><strong>Integration &amp; System Testing</strong></td><td>Units are integrated and tested as a complete system</td></tr>
+            <tr><td><strong>Operation &amp; Maintenance</strong></td><td>System is deployed; errors corrected; services improved</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Waterfall: Pros &amp; Cons</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr></thead>
+          <tbody>
+            <tr><td>Simple and easy to understand/manage</td><td>No working software until late in the cycle</td></tr>
+            <tr><td>Works well for well-understood, stable requirements</td><td>Very inflexible — poor fit for changing requirements</td></tr>
+            <tr><td>Easy to document progress phase by phase</td><td>Customer sees the product only at the end — surprises at delivery</td></tr>
+            <tr><td>Phases are well-defined with clear milestones</td><td>High risk — errors found late are very expensive to fix</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4>When to Use Waterfall</h4>
+      <ul>
+        <li>Requirements are <strong>well-understood, stable, and clearly defined</strong> upfront</li>
+        <li>Short projects with no ambiguous requirements</li>
+        <li>Projects where the technology is well-understood</li>
+        <li>Example: Embedded systems with fixed specifications (medical devices, avionics)</li>
+      </ul>
+
+      <div class="exam-flag">Waterfall advantages/disadvantages is a classic exam question. Also be ready to draw the waterfall diagram.</div>
+    </div>
+
+    <div class="topic" id="m3-proto">
+      <h3>Prototyping Model</h3>
+      <p>A <span class="key-term">prototype<span class="tooltip-box">An early, incomplete version of a system built to explore requirements, test ideas, and get customer feedback before the final system is built.</span></span> is built quickly to let the customer "see" the system early and give feedback. The process is iterative — prototype is built, evaluated, refined.</p>
+
+      <div class="diagram-wrap">
+        <div class="mermaid">
+graph LR
+    A["Gather Initial\nRequirements"] --> B["Build\nPrototype"]
+    B --> C["Customer\nEvaluation"]
+    C --> D{Acceptable?}
+    D -- No --> B
+    D -- Yes --> E["Build Final\nSystem"]
+        </div>
+        <p class="diagram-caption">Prototyping Model — Iterative refinement based on customer feedback.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr></thead>
+          <tbody>
+            <tr><td>Reduces risk by clarifying requirements early</td><td>Customer may mistake the prototype for the final product</td></tr>
+            <tr><td>Customer can see and interact with the system early</td><td>Prototype code may be kept despite being poorly structured</td></tr>
+            <tr><td>Good for poorly understood or complex UI requirements</td><td>Can lead to scope creep as customers keep requesting changes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>When to use:</strong> When requirements are unclear or when the UI/UX needs to be explored; new technology domain projects.</p>
+    </div>
+
+    <div class="topic" id="m3-incremental">
+      <h3>Incremental Model</h3>
+      <p>The system is built and delivered in <strong>increments</strong>. Each increment delivers a working subset of functionality. Early increments implement the highest-priority/most critical features.</p>
+
+      <div class="diagram-wrap">
+        <div class="mermaid">
+graph TD
+    A["Requirements"] --> B
+    subgraph "Increment 1"
+    B["Design → Code → Test"] --> C["Deliver Core Features"]
+    end
+    subgraph "Increment 2"
+    C --> D["Design → Code → Test"] --> E["Add Features"]
+    end
+    subgraph "Increment 3"
+    E --> F["Design → Code → Test"] --> G["Complete System"]
+    end
+        </div>
+        <p class="diagram-caption">Incremental Model — Each increment adds value on top of the previous.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr></thead>
+          <tbody>
+            <tr><td>Working software available early (after first increment)</td><td>System architecture may degrade over increments without careful management</td></tr>
+            <tr><td>Lower initial delivery risk; can incorporate feedback</td><td>Difficult to map customer requirements to specific increments</td></tr>
+            <tr><td>Easier to test and debug smaller units</td><td>Total cost may be higher than waterfall for well-specified projects</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" id="m3-spiral">
+      <h3>Spiral Model (Boehm, 1988)</h3>
+      <p>The <span class="key-term">Spiral Model<span class="tooltip-box">A risk-driven process model that combines iterative development with systematic risk assessment. Each loop around the spiral represents one phase of development.</span></span> combines waterfall's systematic structure with prototyping's iterative nature. Most importantly, it adds <strong>explicit risk analysis</strong> at each cycle.</p>
+
+      <p>Each spiral loop passes through four quadrants:</p>
+      <ol>
+        <li><strong>Determine objectives</strong> — Define goals, alternatives, constraints</li>
+        <li><strong>Identify and resolve risks</strong> — Evaluate alternatives, identify and mitigate risks, prototype if needed</li>
+        <li><strong>Development and validation</strong> — Develop and test</li>
+        <li><strong>Plan next iteration</strong> — Review and plan the next spiral</li>
+      </ol>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr></thead>
+          <tbody>
+            <tr><td>Explicit risk management at every cycle</td><td>Complex and expensive to manage</td></tr>
+            <tr><td>Good for large, high-risk projects</td><td>Requires risk assessment expertise</td></tr>
+            <tr><td>Combines benefits of waterfall and prototyping</td><td>Time and budget can spiral if cycles repeat too often</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>When to use:</strong> Large, high-risk, complex projects where requirements may change and where risk management is critical. Example: Military/defense systems, large-scale banking software.</p>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="topic" id="m3-compare">
+      <h3>Process Models — Master Comparison Table</h3>
+      <div class="exam-flag">This comparison table is gold for exams — scenario-based questions ask you to choose and justify a process model.</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Model</th><th>Approach</th><th>Best For</th><th>Key Strength</th><th>Key Weakness</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Build-and-Fix</strong></td>
+              <td>No process</td>
+              <td>Tiny scripts, personal tools</td>
+              <td>Fast for trivial programs</td>
+              <td>Unmaintainable at scale</td>
+            </tr>
+            <tr>
+              <td><strong>Waterfall</strong></td>
+              <td>Sequential, linear</td>
+              <td>Stable, well-defined requirements</td>
+              <td>Simple, clear documentation</td>
+              <td>No flexibility; late delivery</td>
+            </tr>
+            <tr>
+              <td><strong>Prototyping</strong></td>
+              <td>Iterative mockup</td>
+              <td>Unclear requirements, UI-heavy</td>
+              <td>Early customer feedback</td>
+              <td>Scope creep; throwaway code</td>
+            </tr>
+            <tr>
+              <td><strong>Incremental</strong></td>
+              <td>Build in functional slices</td>
+              <td>Prioritized feature delivery</td>
+              <td>Early working software</td>
+              <td>Architecture degradation</td>
+            </tr>
+            <tr>
+              <td><strong>Spiral</strong></td>
+              <td>Risk-driven loops</td>
+              <td>Large, high-risk, complex</td>
+              <td>Explicit risk management</td>
+              <td>Expensive; needs risk expertise</td>
+            </tr>
+            <tr>
+              <td><strong>RAD</strong></td>
+              <td>Rapid timeboxed delivery</td>
+              <td>Short-deadline projects with experienced teams</td>
+              <td>Very fast delivery (60–90 days)</td>
+              <td>Needs highly skilled team; not for large systems</td>
+            </tr>
+            <tr>
+              <td><strong>Agile</strong></td>
+              <td>Iterative, customer-collaborative</td>
+              <td>Changing requirements, small-medium teams</td>
+              <td>Flexible, fast, customer-focused</td>
+              <td>Less documentation; needs customer commitment</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 3</h4>
+      <ul>
+        <li>Waterfall is sequential and rigid — ideal for stable requirements; bad for changing ones</li>
+        <li>Prototyping clarifies unclear requirements through early visible models</li>
+        <li>Incremental delivers working software early and frequently</li>
+        <li>Spiral adds risk management — essential for large, complex projects</li>
+        <li>Model selection depends on: requirements stability, team size, project risk, timeline, and customer involvement</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. List the five phases of the Waterfall model in order.</div>
+        <div class="qa-answer">1. Requirements Definition → 2. System &amp; Software Design → 3. Implementation &amp; Unit Testing → 4. Integration &amp; System Testing → 5. Operation &amp; Maintenance.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. Scenario: A client wants a banking system with strict regulatory requirements, a fixed spec, and a 2-year timeline. Which process model would you recommend and why?</div>
+        <div class="qa-answer">Waterfall (or possibly Spiral). The requirements are stable and well-defined, and the system is safety-critical. Waterfall's rigorous sequential documentation suits regulatory compliance. Spiral could also be used if risk management is critical. Agile would be inappropriate because it assumes changing requirements and minimal upfront documentation.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. What is the key distinguishing feature of the Spiral model compared to all other models?</div>
+        <div class="qa-answer">Explicit risk assessment and risk mitigation at each iteration/loop. Every cycle through the spiral includes a dedicated step to identify and resolve risks before proceeding — this makes it uniquely suited to high-stakes projects where risk management is paramount.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">4. Why might prototyping lead to poor final software quality?</div>
+        <div class="qa-answer">Prototypes are built quickly and "dirtily" — they sacrifice code quality for speed. The problem arises when a prototype is accepted as the final product or when prototype code is carried forward without being properly restructured. The resulting code may be poorly designed and hard to maintain.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODULE 4 — AGILE, XP & SCRUM
+     ============================================================ -->
+<section class="module" id="m4">
+  <div class="module-header" onclick="toggleModule('m4-body')">
+    <div class="module-icon">🚀</div>
+    <div>
+      <div class="module-num">Module 4</div>
+      <h2>Agile Development — XP &amp; Scrum</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m4" onclick="markDone(event,'m4')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m4-body">
+
+    <div class="topic" id="m4-manifesto">
+      <h3>Why Agile? The Trigger</h3>
+      <p>Heavy-weight methodologies of the 1980s–90s were bogged down with excessive overhead — documentation, process, bureaucracy. One primary cause of project failure was the <strong>extended time</strong> it took to develop a system while requirements changed underneath it.</p>
+
+      <p><span class="key-term">Agile methods<span class="tooltip-box">A family of iterative, incremental software development methods that prioritize working software, customer collaboration, and adaptability over comprehensive upfront planning.</span></span> were created to:</p>
+      <ul>
+        <li>Focus on <strong>code</strong> rather than design documents</li>
+        <li>Deliver working software <strong>quickly and frequently</strong></li>
+        <li>Evolve rapidly to meet <strong>changing requirements</strong></li>
+        <li>Reduce overheads (limit documentation)</li>
+      </ul>
+
+      <h4>The Agile Manifesto (2001)</h4>
+      <div class="definition-box">
+        <div class="def-label">The 4 Agile Values</div>
+        We value the items on the left <em>more</em> than the items on the right:<br><br>
+        <strong>Individuals and interactions</strong> over processes and tools<br>
+        <strong>Working software</strong> over comprehensive documentation<br>
+        <strong>Customer collaboration</strong> over contract negotiation<br>
+        <strong>Responding to change</strong> over following a plan
+      </div>
+
+      <h4>5 Principles of Agile Methods</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Principle</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Customer Involvement</strong></td><td>Customers are involved throughout; they prioritize requirements and evaluate each iteration</td></tr>
+            <tr><td><strong>Incremental Delivery</strong></td><td>Software is developed in increments; customer specifies what's in each increment</td></tr>
+            <tr><td><strong>People Not Process</strong></td><td>Team skills are exploited; members develop their own ways of working</td></tr>
+            <tr><td><strong>Embrace Change</strong></td><td>Expect requirements to change; design the system to accommodate them</td></tr>
+            <tr><td><strong>Maintain Simplicity</strong></td><td>Focus on simplicity in both software and the development process; eliminate complexity</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout memory">Agile principles mnemonic: <strong>CIPES</strong> — Customer, Incremental, People, Embrace change, Simplicity.</div>
+      <div class="exam-flag">The 4 Agile values and 5 principles are frequently tested. You may be asked to quote them or explain each.</div>
+    </div>
+
+    <!-- XP -->
+    <div class="topic" id="m4-xp">
+      <h3>Extreme Programming (XP)</h3>
+      <p>XP is perhaps the <strong>best-known agile method</strong>. It takes an "extreme" approach to iterative development:</p>
+      <ul>
+        <li>New versions built <strong>several times per day</strong></li>
+        <li>Increments delivered to customer <strong>every 2 weeks</strong></li>
+        <li>All tests must pass for every build</li>
+      </ul>
+
+      <h4>XP Release Cycle</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Step</th><th>Activity</th></tr></thead>
+          <tbody>
+            <tr><td><strong>User Stories</strong></td><td>Short requirements written by users; drive features and test scenarios</td></tr>
+            <tr><td><strong>Architectural Spike</strong></td><td>Quick prototype to remove technical or estimation uncertainty</td></tr>
+            <tr><td><strong>Release Planning</strong></td><td>Prioritize stories; set release plan using team velocity</td></tr>
+            <tr><td><strong>Iteration (1–2 weeks)</strong></td><td>Short development cycle delivering working software</td></tr>
+            <tr><td><strong>Acceptance Tests</strong></td><td>Customer checks latest version; bugs and feedback go into next iteration</td></tr>
+            <tr><td><strong>Small Releases</strong></td><td>Frequent, approved deliveries to customers</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>XP Practices — Part A</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Practice</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Incremental Planning</strong></td><td>Requirements on story cards; stories broken into development Tasks based on time and priority</td></tr>
+            <tr><td><strong>Small Releases</strong></td><td>Minimal useful functionality developed first; releases are frequent and incremental</td></tr>
+            <tr><td><strong>Simple Design</strong></td><td>Only enough design to meet current requirements — no over-engineering</td></tr>
+            <tr><td><strong>Test-First Development</strong></td><td>Write automated tests <em>before</em> implementing the functionality (TDD)</td></tr>
+            <tr><td><strong>Refactoring</strong></td><td>Continuously restructure code to keep it simple and maintainable without changing its behavior</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>XP Practices — Part B</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Practice</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Pair Programming</strong></td><td>Developers work in pairs — one writes (driver), one reviews (observer). Better quality, fewer errors, knowledge sharing</td></tr>
+            <tr><td><strong>Collective Ownership</strong></td><td>All developers work on all areas — no islands of expertise; anyone can change anything</td></tr>
+            <tr><td><strong>Continuous Integration</strong></td><td>Completed tasks are integrated immediately; all unit tests must pass after integration</td></tr>
+            <tr><td><strong>Sustainable Pace</strong></td><td>No excessive overtime — it reduces quality and medium-term productivity</td></tr>
+            <tr><td><strong>On-Site Customer</strong></td><td>A customer representative is available full-time; they are a member of the team</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>CRC Cards (Class–Responsibility–Collaborator)</h4>
+      <p>A simple design tool used in XP to find classes, what they do, and how they interact:</p>
+      <div class="definition-box">
+        <div class="def-label">CRC Card Structure</div>
+        <strong>Class:</strong> Name of the class (e.g., Book)<br>
+        <strong>Responsibilities:</strong> What the class does (e.g., Store details, track availability)<br>
+        <strong>Collaborators:</strong> Other classes it works with (e.g., LibraryCatalog, Member)
+      </div>
+
+      <h4>XP Advantages &amp; Disadvantages</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr></thead>
+          <tbody>
+            <tr><td>High customer satisfaction — continuous involvement</td><td>Requires constant customer availability (not always feasible)</td></tr>
+            <tr><td>Improved quality — pair programming + continuous testing</td><td>Difficult to scale to large, distributed teams</td></tr>
+            <tr><td>Flexible to changes — adapts even late in development</td><td>Heavily relies on experienced, skilled developers</td></tr>
+            <tr><td>Faster delivery — short iterations</td><td>Less documentation — issues in long-term maintenance</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="exam-flag">XP practices (10 practices) and their descriptions are a key exam topic. Know what pair programming, TDD, and refactoring mean.</div>
+    </div>
+
+    <!-- SCRUM -->
+    <div class="topic" id="m4-scrum">
+      <h3>Scrum Framework</h3>
+      <p><span class="key-term">Scrum<span class="tooltip-box">An Agile framework for building complex products in short cycles called Sprints. Guided by defined roles, events, and artifacts.</span></span> is an Agile framework that breaks large projects into small, manageable sprints. Key features:</p>
+      <ul>
+        <li>Focuses on teamwork, transparency, and continuous feedback</li>
+        <li>Ensures working software is delivered frequently</li>
+        <li>Time-boxed sprints of <strong>2–4 weeks</strong></li>
+      </ul>
+
+      <h4>Scrum Phases</h4>
+      <ol>
+        <li><strong>Initial Phase:</strong> Plan objectives and design architecture</li>
+        <li><strong>Sprint Cycles:</strong> Each sprint delivers a working increment</li>
+        <li><strong>Closure Phase:</strong> Wrap up, create documentation, review lessons learned</li>
+      </ol>
+
+      <h4>Scrum Roles</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Role</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Product Owner</strong></td><td>Defines product vision, manages and prioritizes the Product Backlog</td></tr>
+            <tr><td><strong>Scrum Master</strong></td><td>Facilitates Scrum practices, removes obstacles (impediments), protects team from external distractions</td></tr>
+            <tr><td><strong>Development Team</strong></td><td>Self-organizing team that builds the product increment each sprint (typically 5–9 members)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Scrum Artifacts</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Artifact</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Product Backlog</strong></td><td>Prioritized list of ALL features, changes, and fixes. Uses MoSCoW: Must/Should/Could. Owned by Product Owner.</td></tr>
+            <tr><td><strong>Sprint Backlog</strong></td><td>Subset of Product Backlog selected for current sprint. Max ~300 tasks; no task &gt;16 hours (break it down)</td></tr>
+            <tr><td><strong>Increment</strong></td><td>Working, usable product delivered at the end of each sprint</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Scrum Events</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Event</th><th>Description</th><th>Duration</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Sprint</strong></td><td>Core time-boxed cycle to deliver a usable increment</td><td>2–4 weeks</td></tr>
+            <tr><td><strong>Sprint Planning</strong></td><td>Team decides what to do in the sprint from the Product Backlog</td><td>Start of sprint</td></tr>
+            <tr><td><strong>Daily Scrum (Stand-up)</strong></td><td>3 questions: What did I do yesterday? What will I do today? What's blocking me?</td><td>Max 15 min/day</td></tr>
+            <tr><td><strong>Sprint Review</strong></td><td>Demo the increment; What was done? What value delivered?</td><td>End of sprint</td></tr>
+            <tr><td><strong>Sprint Retrospective</strong></td><td>What went well? What could be better? Improve the process.</td><td>After Review</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>User Stories</h4>
+      <div class="definition-box">
+        <div class="def-label">User Story Template</div>
+        <strong>As a</strong> &lt;type of user&gt;,<br>
+        <strong>I want</strong> &lt;some goal&gt;,<br>
+        <strong>so that</strong> &lt;some reason&gt;.<br><br>
+        <em>Example 1:</em> As a power user, I can specify files or folders to backup based on file size, date created, and date modified.<br>
+        <em>Example 2:</em> As a user, I can indicate folders not to backup so that my backup drive isn't filled up with things I don't need saved.
+      </div>
+
+      <h4>Velocity &amp; Burn-Down Chart</h4>
+      <p><span class="key-term">Velocity<span class="tooltip-box">The amount of work (story points) a team completes in a single sprint. Used to predict future sprint capacity.</span></span> is calculated at the end of each sprint by totaling story points for all fully completed User Stories.</p>
+      <p>A <span class="key-term">burn-down chart<span class="tooltip-box">A graphical representation of work remaining (backlog) vs. time. A downward-sloping line shows progress toward sprint completion.</span></span> plots remaining work (Y-axis) against time (X-axis). The line should trend toward zero by the end of the sprint.</p>
+
+      <h4>Scrum Sprint Cycle Diagram</h4>
+      <div class="diagram-wrap">
+        <div class="mermaid">
+graph LR
+    A["📋 Product\nBacklog"] --> B["🗓 Sprint\nPlanning"]
+    B --> C["📝 Sprint\nBacklog"]
+    C --> D["⚙️ Sprint\n(2-4 weeks)"]
+    D --> E["✅ Working\nIncrement"]
+    E --> F["👥 Sprint\nReview"]
+    F --> G["🔄 Sprint\nRetrospective"]
+    G --> B
+    D --> H["📅 Daily\nScrum (15min)"]
+    H --> D
+        </div>
+        <p class="diagram-caption">Scrum Sprint Cycle — Continuous loops of planning, building, reviewing, and improving.</p>
+      </div>
+
+      <div class="exam-flag">Scrum roles (Product Owner, Scrum Master, Dev Team) and events (Sprint, Planning, Daily, Review, Retro) are highly tested. Know the 15-minute Daily Scrum questions by heart.</div>
+    </div>
+
+    <!-- RAD -->
+    <div class="topic" id="m4-rad">
+      <h3>Rapid Application Development (RAD)</h3>
+      <p><span class="key-term">RAD<span class="tooltip-box">An approach that uses time-boxing, component reuse, and iterative development to deliver systems in 60–90 days rather than months or years.</span></span> emphasizes extremely fast delivery using:</p>
+      <ul>
+        <li>Time-boxing (strict deadlines per component)</li>
+        <li>Reuse of existing components</li>
+        <li>Highly skilled, small teams working in parallel</li>
+        <li>Automated code generation tools</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr></thead>
+          <tbody>
+            <tr><td>Very fast delivery (60–90 days)</td><td>Requires highly skilled developers</td></tr>
+            <tr><td>Reduced development cost</td><td>Not suitable for very large-scale or technically complex systems</td></tr>
+            <tr><td>Encourages active customer participation</td><td>Requires customer commitment and availability</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Agile vs Waterfall -->
+    <div class="topic">
+      <h3>Agile vs. Waterfall — Key Comparison</h3>
+      <div class="exam-flag">Agile vs. Waterfall comparison is one of the most commonly asked questions in SE exams.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aspect</th><th>Waterfall</th><th>Agile</th></tr></thead>
+          <tbody>
+            <tr><td>Requirements</td><td>Fixed upfront</td><td>Evolve throughout</td></tr>
+            <tr><td>Delivery</td><td>Single delivery at end</td><td>Frequent incremental deliveries</td></tr>
+            <tr><td>Customer involvement</td><td>Mainly at start and end</td><td>Continuous throughout</td></tr>
+            <tr><td>Documentation</td><td>Comprehensive, formal</td><td>Just enough (working code preferred)</td></tr>
+            <tr><td>Flexibility</td><td>Rigid — changes are costly</td><td>Highly flexible</td></tr>
+            <tr><td>Team size</td><td>Works for any size</td><td>Best for small to medium teams</td></tr>
+            <tr><td>Testing</td><td>After implementation phase</td><td>Continuous, throughout development</td></tr>
+            <tr><td>Risk</td><td>High — problems found late</td><td>Lower — early feedback reduces risk</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 4</h4>
+      <ul>
+        <li>Agile values working software and customer collaboration over process and documentation</li>
+        <li>XP takes agile to the extreme: pair programming, TDD, collective ownership, continuous integration</li>
+        <li>Scrum uses time-boxed Sprints (2–4 weeks) with defined roles, artifacts, and events</li>
+        <li>The Daily Scrum is 15 minutes max: Yesterday / Today / Blockers</li>
+        <li>Velocity measures team output per sprint; burn-down charts track remaining work</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. State the four values of the Agile Manifesto.</div>
+        <div class="qa-answer">1. Individuals and interactions <em>over</em> processes and tools. 2. Working software <em>over</em> comprehensive documentation. 3. Customer collaboration <em>over</em> contract negotiation. 4. Responding to change <em>over</em> following a plan.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. What is pair programming? What are its benefits?</div>
+        <div class="qa-answer">Two developers work at one workstation — the driver writes code while the observer reviews it. Benefits: fewer defects (second set of eyes), knowledge transfer, better design decisions, and improved team collaboration.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. Name the three Scrum roles and the five Scrum events.</div>
+        <div class="qa-answer"><strong>Roles:</strong> Product Owner, Scrum Master, Development Team. <strong>Events:</strong> Sprint, Sprint Planning, Daily Scrum (Stand-up), Sprint Review, Sprint Retrospective.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">4. What is the difference between Sprint Review and Sprint Retrospective?</div>
+        <div class="qa-answer"><strong>Sprint Review</strong> focuses on the <em>product</em> — demo what was built, get stakeholder feedback. <strong>Sprint Retrospective</strong> focuses on the <em>process</em> — how did the team work? What can be improved next sprint? Review is external-facing; Retrospective is internal/team-facing.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">5. Write a user story for a student wanting to check their exam timetable online.</div>
+        <div class="qa-answer"><em>As a</em> registered student, <em>I want</em> to view my exam timetable on the student portal, <em>so that</em> I can plan my study schedule and arrive at the correct venue on time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODULE 5 — REQUIREMENTS ENGINEERING
+     ============================================================ -->
+<section class="module" id="m5">
+  <div class="module-header" onclick="toggleModule('m5-body')">
+    <div class="module-icon">📝</div>
+    <div>
+      <div class="module-num">Module 5</div>
+      <h2>Requirements Engineering</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m5" onclick="markDone(event,'m5')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m5-body">
+
+    <div class="topic">
+      <h3>What is Requirements Engineering?</h3>
+      <p><span class="key-term">Requirements Engineering (RE)<span class="tooltip-box">The process of discovering, documenting, analyzing, validating, and managing the requirements for a software system.</span></span> is the systematic process of producing a documented set of system requirements. It connects the customer's needs to the technical specification the development team builds from.</p>
+
+      <p>RE is <strong>iterative</strong> — the processes are interleaved, not strictly sequential:</p>
+
+      <div class="diagram-wrap">
+        <div class="mermaid">
+graph LR
+    A["🔍 Elicitation\n(Discover)"] --> B["🔬 Analysis\n(Refine)"]
+    B --> C["✅ Validation\n(Verify)"]
+    C --> D["📁 Management\n(Control Changes)"]
+    D --> A
+    style A fill:#C8E6C9,stroke:#2E7D32,color:#1B5E20
+    style B fill:#BBDEFB,stroke:#1565C0,color:#0D47A1
+    style C fill:#FFF9C4,stroke:#F9A825,color:#E65100
+    style D fill:#F8BBD9,stroke:#C2185B,color:#880E4F
+        </div>
+        <p class="diagram-caption">RE Process — Iterative cycle: the four activities are interleaved in practice.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Activity</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Elicitation</strong></td><td>Gathering requirements from stakeholders through communication</td></tr>
+            <tr><td><strong>Analysis</strong></td><td>Examining and refining requirements for clarity and feasibility</td></tr>
+            <tr><td><strong>Validation</strong></td><td>Checking that requirements meet stakeholder needs and are correct</td></tr>
+            <tr><td><strong>Management</strong></td><td>Documenting, organizing, and controlling changes to requirements</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3>Types of Requirements</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>Definition</th><th>Examples</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Functional Requirements</strong></td>
+              <td>Describe <em>what</em> the system should do — the functions it must perform</td>
+              <td>"The system shall allow users to log in with email and password." "The system shall generate monthly reports."</td>
+            </tr>
+            <tr>
+              <td><strong>Non-Functional Requirements (NFR)</strong></td>
+              <td>Describe <em>how well</em> the system performs — quality attributes and constraints</td>
+              <td>Performance: "System must respond within 2 seconds." Security: "Data must be encrypted." Reliability: "99.9% uptime."</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout memory">Remember FURPS for NFR categories: <strong>F</strong>unctionality, <strong>U</strong>sability, <strong>R</strong>eliability, <strong>P</strong>erformance, <strong>S</strong>upportability.</div>
+      <div class="exam-flag">Distinguishing functional from non-functional requirements is a very common exam question. Always give examples.</div>
+    </div>
+
+    <div class="topic" id="m5-elicitation">
+      <h3>Requirements Elicitation</h3>
+      <p><span class="key-term">Requirements Elicitation<span class="tooltip-box">The process of discovering the requirements for a system by communicating with customers, system users, and other stakeholders.</span></span> involves technical staff working with stakeholders — end-users, managers, domain experts, maintenance engineers — to understand what the system must do.</p>
+
+      <h4>Problems of Requirements Analysis</h4>
+      <ul>
+        <li>Stakeholders <strong>don't know what they really want</strong></li>
+        <li>Stakeholders express requirements in <strong>their own terms</strong> (not technical)</li>
+        <li>Different stakeholders have <strong>conflicting requirements</strong></li>
+        <li>Organizational and political factors influence requirements</li>
+        <li>Requirements <strong>change during analysis</strong> — business environment evolves</li>
+      </ul>
+
+      <h4>Elicitation Techniques</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Technique</th><th>Description</th><th>Category</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Interviews</strong></td><td>Directly ask stakeholders structured/unstructured questions</td><td>Traditional</td></tr>
+            <tr><td><strong>Questionnaires / Surveys</strong></td><td>Collect requirements through written questions from many people simultaneously</td><td>Traditional</td></tr>
+            <tr><td><strong>Document Analysis</strong></td><td>Review existing documents (org charts, process models, system manuals)</td><td>Traditional</td></tr>
+            <tr><td><strong>Brainstorming</strong></td><td>Generate a wide range of ideas collaboratively in a group</td><td>Group</td></tr>
+            <tr><td><strong>Focus Groups</strong></td><td>Selected stakeholders discuss needs and opinions in a moderated group</td><td>Group</td></tr>
+            <tr><td><strong>Requirements Workshops (RAD)</strong></td><td>Consensus-building workshops with an unbiased facilitator</td><td>Group</td></tr>
+            <tr><td><strong>Observation / Ethnography</strong></td><td>Watch users perform tasks in their natural environment — finds hidden needs and context</td><td>Contextual</td></tr>
+            <tr><td><strong>Prototyping</strong></td><td>Build sample models to clarify and refine requirements iteratively</td><td>Contextual</td></tr>
+            <tr><td><strong>Interface Analysis</strong></td><td>Examine system interactions with other systems/users to identify requirements</td><td>Traditional</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Cognitive Techniques (Advanced)</h4>
+      <ul>
+        <li><strong>Protocol Analysis:</strong> Expert thinks aloud while performing a task — observer gains insight into cognitive processes</li>
+        <li><strong>Laddering:</strong> Structured interview technique using probes to elicit structure and content of stakeholder knowledge. Creates a tree diagram of the expert's knowledge. Used in 3 stages: creation, reviewing, modification.</li>
+        <li><strong>Card Sorting:</strong> Stakeholders sort labeled cards (each representing a domain concept) into meaningful groups. Helps understand how users categorize concepts. Used in information architecture and UX design.</li>
+      </ul>
+
+      <h4>Ethnography in RE</h4>
+      <p>A qualitative research method to observe users in their <em>natural environment</em>. Key points:</p>
+      <ul>
+        <li>Observe how people <em>actually</em> work (not how they say they work)</li>
+        <li>Understand real context, challenges, and teamwork</li>
+        <li>Find hidden needs not articulated in interviews</li>
+        <li>Classic example: Used in Air Traffic Control system development with prototyping</li>
+      </ul>
+      <p>Examples: Watching nurses in a hospital to understand how they use patient records. Observing factory workers to learn how they operate machines.</p>
+    </div>
+
+    <div class="topic" id="m5-validation">
+      <h3>Requirements Validation</h3>
+      <p>Validation ensures the requirements define the system the customer <em>actually wants</em>. Requirements errors are extremely expensive:</p>
+
+      <div class="definition-box">
+        <div class="def-label">Cost Amplification Rule</div>
+        Fixing a requirements error <strong>after delivery</strong> may cost up to <strong>100×</strong> the cost of fixing it during the requirements phase.
+      </div>
+
+      <h4>Verification vs. Validation</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Verification</th><th>Validation</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Question</strong></td><td>"Are we building the product <em>right</em>?"</td><td>"Are we building the <em>right</em> product?"</td></tr>
+            <tr><td><strong>Focus</strong></td><td>Conformance to specification</td><td>Meeting user's actual needs</td></tr>
+            <tr><td><strong>Activity</strong></td><td>Reviews, walkthroughs, inspections</td><td>Testing, user acceptance, prototyping</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="exam-flag">Verification vs. Validation is tested almost every semester. Memorize the two key questions.</div>
+
+      <h4>Requirements Validation Techniques</h4>
+      <ul>
+        <li><strong>Requirements Reviews:</strong> Systematic manual analysis; both client and contractor staff; can be formal or informal</li>
+        <li><strong>Prototyping:</strong> Using an executable model to check requirements</li>
+        <li><strong>Test-case Generation:</strong> Writing test cases to check if requirements are testable</li>
+      </ul>
+
+      <h4>Requirements Checking Criteria</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Check</th><th>Question to Ask</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Validity</strong></td><td>Does this requirement match what the user actually needs?</td></tr>
+            <tr><td><strong>Verifiability</strong></td><td>Is the requirement realistically testable?</td></tr>
+            <tr><td><strong>Consistency</strong></td><td>Are there any conflicting requirements?</td></tr>
+            <tr><td><strong>Completeness</strong></td><td>Are all required functions included?</td></tr>
+            <tr><td><strong>Realism</strong></td><td>Can the requirement be implemented within available budget and technology?</td></tr>
+            <tr><td><strong>Comprehensibility</strong></td><td>Is the requirement properly understood by all stakeholders?</td></tr>
+            <tr><td><strong>Traceability</strong></td><td>Is the origin of the requirement clearly stated?</td></tr>
+            <tr><td><strong>Adaptability</strong></td><td>Can this requirement change without massive impact on others?</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" id="m5-management">
+      <h3>Requirements Management</h3>
+      <p>Requirements evolve — new hardware, changing business priorities, new regulations, and changing user needs all drive changes. Requirements Management handles this:</p>
+      <ul>
+        <li>Track and link requirements to assess the impact of changes</li>
+        <li>Maintain a formal process for proposing and approving changes</li>
+        <li>Distinguish between system customers (those who fund) and end-users (those who use)</li>
+      </ul>
+
+      <h4>Why Requirements Change</h4>
+      <ul>
+        <li>Business and technical environment evolve after installation</li>
+        <li>New hardware or integration requirements emerge</li>
+        <li>Business priorities or legal regulations change</li>
+        <li>Conflicts between organizational, budgetary, and user requirements</li>
+      </ul>
+    </div>
+
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 5</h4>
+      <ul>
+        <li>RE has 4 activities: Elicitation → Analysis → Validation → Management (iterative)</li>
+        <li>Functional requirements = what the system does; Non-functional = how well it does it</li>
+        <li>Elicitation techniques range from interviews to ethnography to card sorting</li>
+        <li>Verification: building it right; Validation: building the right thing</li>
+        <li>Requirements errors fixed after delivery cost up to 100× more than fixing them early</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. Distinguish between functional and non-functional requirements with one example each.</div>
+        <div class="qa-answer"><strong>Functional:</strong> Describes what the system does — e.g., "The system shall allow users to register with an email and password." <strong>Non-functional:</strong> Describes how well it performs — e.g., "The login page must load within 1 second." NFRs include performance, security, reliability, and usability.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. What is ethnography in RE and when is it most useful?</div>
+        <div class="qa-answer">Ethnography is observing users in their natural work environment to discover how they actually work. It is most useful when requirements are implicit, poorly articulated, or when users' stated needs differ from their actual behavior — e.g., air traffic controllers or hospital workers who have deeply embedded, hard-to-articulate workflows.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. Why is requirements validation important? What does the "100× rule" mean?</div>
+        <div class="qa-answer">Validation ensures the system matches what the customer actually wants. The 100× rule means a requirements error discovered and fixed after delivery costs up to 100 times more than the same error caught during the requirements phase — because code must be redesigned, rewritten, retested, and redeployed.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">4. Explain the difference between Verification and Validation with the classic two questions.</div>
+        <div class="qa-answer"><strong>Verification:</strong> "Are we building the product right?" — Checks that the software conforms to its specification. <strong>Validation:</strong> "Are we building the right product?" — Checks that the software meets the user's actual intended needs. You can verify (build exactly to spec) but still fail validation (if the spec was wrong to begin with).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODULE 6 — SOFTWARE TESTING
+     ============================================================ -->
+<section class="module" id="m6">
+  <div class="module-header" onclick="toggleModule('m6-body')">
+    <div class="module-icon">🧪</div>
+    <div>
+      <div class="module-num">Module 6</div>
+      <h2>Software Testing</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m6" onclick="markDone(event,'m6')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m6-body">
+
+    <div class="topic" id="m6-concepts">
+      <h3>Core Testing Concepts</h3>
+
+      <div class="definition-box">
+        <div class="def-label">Glen Myers' Definition</div>
+        "Testing is the process of executing a program with the <strong>intent of finding errors</strong>."
+      </div>
+
+      <p>This is a critical mindset shift: a <em>successful</em> test is NOT one that shows the software works — it is one that <strong>uncovers a previously undiscovered error</strong>. Testing is adversarial by nature.</p>
+
+      <h4>Error, Fault, Bug &amp; Failure — Precise Definitions</h4>
+      <div class="exam-flag">These four terms are commonly confused in exams. Learn the precise distinction.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Term</th><th>Definition</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Error</strong></td><td>A human action that produces an incorrect result</td><td>Developer writes <code>x = x + 1</code> instead of <code>x = x - 1</code></td></tr>
+            <tr><td><strong>Fault (Defect)</strong></td><td>The state of software caused by an error — a flaw in the code</td><td>The incorrect line of code sitting in the program</td></tr>
+            <tr><td><strong>Bug</strong></td><td>The presence of a fault/error at the time of execution</td><td>The program runs and hits the wrong line</td></tr>
+            <tr><td><strong>Failure</strong></td><td>An observable deviation of software from its expected result — it is an <em>event</em></td><td>The counter displays the wrong value to the user</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Limits of Testing</h4>
+      <div class="definition-box">
+        <div class="def-label">Fundamental Limitation</div>
+        Testing can only <strong>prove the presence of bugs — never their absence</strong> (Dijkstra). No finite set of tests can guarantee a program is completely error-free.
+      </div>
+      <p><strong>Why?</strong> Consider a loop that executes up to 20 times — this can produce 5²⁰ (≈ 95 trillion) possible execution flows. Testing at 1 test/millisecond would take ~3,170 years for <em>one</em> program. This is <span class="key-term">exhaustive testing<span class="tooltip-box">The theoretical concept of testing every possible input combination. Practically impossible for any real program.</span></span> — practically impossible.</p>
+
+      <h4>Testability Characteristics (OSCDSU)</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Characteristic</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Operability</strong></td><td>"The better it works, the more efficiently it can be tested" — few bugs block testing</td></tr>
+            <tr><td><strong>Observability</strong></td><td>Results are easy to see; distinct output for each input; incorrect output easily identified</td></tr>
+            <tr><td><strong>Controllability</strong></td><td>Processing can be controlled; tests can be automated and reproduced</td></tr>
+            <tr><td><strong>Decomposability</strong></td><td>Software modules can be tested independently</td></tr>
+            <tr><td><strong>Simplicity</strong></td><td>No unnecessarily complex architecture or logic</td></tr>
+            <tr><td><strong>Stability</strong></td><td>Few changes requested during testing; controlled changes don't invalidate prior tests</td></tr>
+            <tr><td><strong>Understandability</strong></td><td>Program is easy to understand; good documentation</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Test Cases vs. Test Data</h4>
+      <ul>
+        <li><strong>Test Data:</strong> Inputs devised to test the system</li>
+        <li><strong>Test Case:</strong> Inputs <em>plus</em> the predicted outputs — defines what the correct behavior should be</li>
+      </ul>
+
+      <h4>Levels of Program Correctness</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Level</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Possible Correctness</strong></td><td>Correct output for one arbitrary input. If wrong, program definitely has a bug. If right, it might still have bugs elsewhere.</td></tr>
+            <tr><td><strong>Probable Correctness</strong></td><td>Correct output for many carefully selected inputs including boundary/edge cases (0, -1, max value). "Probably" correct.</td></tr>
+            <tr><td><strong>Absolute Correctness</strong></td><td>Correct for every possible input combination — only proven mathematically. Practically impossible for large programs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Who Tests Better?</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Developer Testing</th><th>Independent Tester</th></tr></thead>
+          <tbody>
+            <tr><td>Understands the system deeply</td><td>Must learn about the system</td></tr>
+            <tr><td>Will test "gently" — unconsciously avoids breaking it</td><td>Will attempt to break it — driven by quality</td></tr>
+            <tr><td>Driven by the desire to deliver</td><td>Driven by finding defects</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Conclusion:</strong> Independent testers typically find more bugs because they have no emotional attachment to the code.</p>
+    </div>
+
+    <div class="topic" id="m6-lifecycle">
+      <h3>Software Testing Life Cycle (STLC)</h3>
+      <p>The STLC is the sequence of activities performed during the testing process:</p>
+
+      <div class="diagram-wrap">
+        <div class="mermaid">
+graph TD
+    A["🚀 Project Initiation"] --> B["📖 System Study"]
+    B --> C["📋 Test Plan"]
+    C --> D["✏️ Design Test Cases"]
+    D --> E["▶️ Execute Test Cases\n(Manual / Automated)"]
+    E --> F["📌 Report Defects"]
+    F --> G["🔁 Regression Test"]
+    G --> H["📊 Summary Reports"]
+    style A fill:#C8E6C9,stroke:#2E7D32,color:#1B5E20
+    style C fill:#BBDEFB,stroke:#1565C0,color:#0D47A1
+    style F fill:#FFE0B2,stroke:#EF6C00,color:#BF360C
+    style H fill:#F8BBD9,stroke:#C2185B,color:#880E4F
+        </div>
+        <p class="diagram-caption">Software Testing Life Cycle — from project initiation to final summary reports.</p>
+      </div>
+
+      <h4>Test Plan</h4>
+      <p>A <span class="key-term">Test Plan<span class="tooltip-box">A systematic document describing the scope, approach, resources, and schedule for testing activities.</span></span> is a systematic approach to testing a system. It contains:</p>
+      <ul>
+        <li>Detailed understanding of the eventual testing workflow</li>
+        <li>What will be tested, by whom, when, and how</li>
+        <li>Entry and exit criteria</li>
+        <li>Resources required</li>
+      </ul>
+
+      <h4>Test Case Components</h4>
+      <ul>
+        <li>Identification of the specific requirement being tested</li>
+        <li>Test case success/failure criteria</li>
+        <li>Specific steps to execute the test</li>
+        <li>Test data (inputs)</li>
+        <li>Expected output</li>
+      </ul>
+    </div>
+
+    <div class="topic" id="m6-types">
+      <h3>Testing Methodologies: Black Box vs. White Box</h3>
+      <div class="exam-flag">Black box vs. white box testing is one of the most commonly tested distinctions in SE exams.</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aspect</th><th>Black Box Testing</th><th>White Box Testing</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Knowledge required</strong></td><td>No knowledge of internal code/design needed</td><td>Full knowledge of internal code/design required</td></tr>
+            <tr><td><strong>Basis for tests</strong></td><td>Requirements and functionality</td><td>Code coverage: statements, branches, paths, conditions</td></tr>
+            <tr><td><strong>Perspective</strong></td><td>External / user perspective</td><td>Internal / developer perspective</td></tr>
+            <tr><td><strong>Who performs it</strong></td><td>Testers (independent)</td><td>Developers</td></tr>
+            <tr><td><strong>Also called</strong></td><td>Functional testing, behavioral testing</td><td>Structural testing, glass-box testing, clear-box testing</td></tr>
+            <tr><td><strong>Finds</strong></td><td>Missing or wrong functionality, UI issues</td><td>Logic errors, unreachable code, security vulnerabilities</td></tr>
+            <tr><td><strong>Used at</strong></td><td>System testing, acceptance testing</td><td>Unit testing, integration testing</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" id="m6-levels">
+      <h3>Testing Levels</h3>
+      <div class="diagram-wrap">
+        <div class="mermaid">
+graph TD
+    A["🔩 Unit Testing\n(White box, per component)"] --> B["🔗 Integration Testing\n(Combined modules)"]
+    B --> C["⚙️ System Testing\n(Whole system)"]
+    C --> D["👤 Acceptance Testing\n(Customer verification)"]
+    style A fill:#C8E6C9,stroke:#2E7D32,color:#1B5E20
+    style B fill:#BBDEFB,stroke:#1565C0,color:#0D47A1
+    style C fill:#FFF9C4,stroke:#F9A825,color:#E65100
+    style D fill:#F8BBD9,stroke:#C2185B,color:#880E4F
+        </div>
+        <p class="diagram-caption">Testing Levels — each builds on the previous, increasing scope and integration.</p>
+      </div>
+
+      <h4>1. Unit Testing</h4>
+      <ul>
+        <li>Tests each <strong>module/component individually</strong></li>
+        <li>Follows <strong>white box testing</strong> — tests the logic of the program</li>
+        <li>Performed by <strong>developers</strong></li>
+        <li>Goal: Ensure each component works as specified in isolation</li>
+      </ul>
+
+      <h4>2. Integration Testing</h4>
+      <p>After all modules pass unit testing, integration testing verifies that they work correctly <em>together</em>. Focus: errors at interfaces between modules.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Big Bang</strong></td><td>All modules integrated and tested simultaneously. Fast but hard to isolate faults.</td></tr>
+            <tr><td><strong>Top-Down</strong></td><td>Start with the top-level module; use stubs for lower-level modules. Test from the control layer down.</td></tr>
+            <tr><td><strong>Bottom-Up</strong></td><td>Start with the lowest-level modules; use drivers. Test from the data layer up.</td></tr>
+            <tr><td><strong>Mixed (Sandwich)</strong></td><td>Combines top-down and bottom-up — middle layer tested last.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>3. System Testing</h4>
+      <p>The entire system is tested as a whole to uncover requirements errors and verify overall functionality and performance.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Alpha Testing</strong></td><td>Carried out by the test team <em>within</em> the developing organization before release</td></tr>
+            <tr><td><strong>Beta Testing</strong></td><td>Performed by a <em>selected group of friendly customers</em> before wide release</td></tr>
+            <tr><td><strong>Acceptance Testing (UAT)</strong></td><td>Performed by the <em>customer</em> to decide whether to accept or reject the delivery</td></tr>
+            <tr><td><strong>Performance Testing</strong></td><td>Checks that the system meets the <em>non-functional requirements</em> in the SRS (speed, load, stress)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout memory">Testing order mnemonic: <strong>UISA</strong> — Unit → Integration → System → Acceptance.</div>
+      <div class="exam-flag">Alpha vs. Beta vs. Acceptance testing differences are frequently asked. Know who performs each and at what stage.</div>
+
+      <h4>Regression Testing</h4>
+      <p><span class="key-term">Regression Testing<span class="tooltip-box">Re-running previously passed tests after a change to ensure the change hasn't broken existing functionality.</span></span> — after any fix or new feature is added, all previously passing tests are re-run. Ensures that fixes don't introduce new bugs ("regressions").</p>
+    </div>
+
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 6</h4>
+      <ul>
+        <li>Testing proves the presence of bugs, never their absence (Dijkstra)</li>
+        <li>A "successful" test is one that FINDS an error, not one that passes cleanly</li>
+        <li>Error → Fault → Bug → Failure (human mistake → code defect → execution → observable deviation)</li>
+        <li>Black box: test what it does (no code knowledge); White box: test how it does it (with code knowledge)</li>
+        <li>Testing levels: Unit → Integration → System → Acceptance</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. What is the difference between Error, Fault, and Failure?</div>
+        <div class="qa-answer"><strong>Error:</strong> A human mistake that produces incorrect code. <strong>Fault:</strong> The resulting defect in the code. <strong>Failure:</strong> When the fault is triggered during execution and the software deviates from its expected behavior (the observable symptom seen by the user). Error causes a Fault; a Fault causes a Failure when executed.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. Compare black box and white box testing. Which is used at the unit testing level?</div>
+        <div class="qa-answer"><strong>Black box</strong> tests functionality based on requirements, with no knowledge of internal code. <strong>White box</strong> tests internal logic, code paths, and structure. Unit testing uses <strong>white box</strong> testing since developers test individual modules' logic directly.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. What is the difference between Alpha Testing and Beta Testing?</div>
+        <div class="qa-answer"><strong>Alpha testing</strong> is conducted by the development organization's own test team in-house before external release. <strong>Beta testing</strong> is conducted by a selected group of friendly external customers in a real-world environment. Alpha comes before Beta.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">4. Why is regression testing important after fixing a bug?</div>
+        <div class="qa-answer">Fixing one bug can accidentally introduce new bugs in other parts of the code. Regression testing re-runs all previously passing tests to confirm that the fix didn't break any existing functionality — ensuring the system hasn't "regressed" to a broken state.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODULE 7 — SOFTWARE PROJECT MANAGEMENT
+     ============================================================ -->
+<section class="module" id="m7">
+  <div class="module-header" onclick="toggleModule('m7-body')">
+    <div class="module-icon">📊</div>
+    <div>
+      <div class="module-num">Module 7</div>
+      <h2>Software Project Management</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m7" onclick="markDone(event,'m7')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m7-body">
+
+    <div class="topic" id="m7-activities">
+      <h3>What is Software Project Management?</h3>
+      <p><span class="key-term">Software Project Management<span class="tooltip-box">The discipline of planning, organizing, and controlling software projects to ensure delivery on time, within budget, and according to requirements.</span></span> is concerned with ensuring that software is delivered on time, within budget, and meets requirements.</p>
+
+      <h4>Why is Software PM Different?</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Characteristic</th><th>Implication</th></tr></thead>
+          <tbody>
+            <tr><td>The product is <strong>intangible</strong> — cannot be seen or touched</td><td>Progress is harder to measure than physical construction</td></tr>
+            <tr><td>SE is not a recognized engineering discipline with standardized practices</td><td>Managers rely more on judgment than proven formulas</td></tr>
+            <tr><td>Software development process is <strong>not standardised</strong></td><td>Different teams use very different methods</td></tr>
+            <tr><td>Many projects are <strong>one-off</strong> — unique in requirements</td><td>Limited reuse of prior experience and estimates</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Management Activities</h4>
+      <ul>
+        <li>Proposal writing</li>
+        <li>Project planning and scheduling</li>
+        <li>Project costing</li>
+        <li>Project monitoring and reviews</li>
+        <li>Personnel selection and evaluation</li>
+        <li>Report writing and presentations</li>
+      </ul>
+    </div>
+
+    <div class="topic">
+      <h3>Project Planning</h3>
+      <p>Project planning is probably the <strong>most time-consuming</strong> management activity. It is continuous — plans must be regularly revised as new information emerges.</p>
+
+      <h4>Project Plan Structure</h4>
+      <ol>
+        <li>Introduction</li>
+        <li>Project organisation</li>
+        <li>Risk analysis</li>
+        <li>Hardware and software resource requirements</li>
+        <li>Work breakdown</li>
+        <li>Project schedule</li>
+        <li>Monitoring and reporting mechanisms</li>
+      </ol>
+
+      <h4>Milestones vs. Deliverables</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Term</th><th>Definition</th></tr></thead>
+          <tbody>
+            <tr><td><span class="key-term">Milestone<span class="tooltip-box">The end-point of a process activity — a point in the project timeline that signals the completion of a phase or major activity.</span></span></td><td>End-point of a process activity. Used to judge progress. Example: "Requirements Review Complete."</td></tr>
+            <tr><td><span class="key-term">Deliverable<span class="tooltip-box">A project result that is delivered to the customer — a tangible output such as a document, prototype, or software version.</span></span></td><td>Project result delivered to customers. Example: SRS document, prototype, final system.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" id="m7-scheduling">
+      <h3>Project Scheduling</h3>
+      <p>Scheduling splits the project into tasks, estimates time and resources, organizes tasks concurrently, and minimizes dependencies.</p>
+
+      <h4>Common Scheduling Problems</h4>
+      <ul>
+        <li>Estimating difficulty is <strong>hard</strong> — cost of a solution is uncertain</li>
+        <li>Productivity is <strong>not proportional</strong> to number of people (Brooks's Law)</li>
+        <li><strong>"Adding people to a late project makes it later"</strong> — communication overhead</li>
+        <li>The unexpected always happens — always allow contingency</li>
+      </ul>
+
+      <div class="definition-box">
+        <div class="def-label">Brooks's Law</div>
+        "Adding manpower to a late software project makes it later." — Fred Brooks, <em>The Mythical Man-Month</em>. New team members need time to be trained and increase communication overhead.
+      </div>
+
+      <h4>Bar Charts (Gantt Charts)</h4>
+      <p>A <span class="key-term">Gantt chart<span class="tooltip-box">A horizontal bar chart showing the project schedule — tasks on the Y-axis, time on the X-axis, with bars showing start/end dates for each task.</span></span> shows schedule against calendar time. Tasks are shown as horizontal bars. Used to communicate progress to stakeholders visually.</p>
+      <ul>
+        <li>Shows <em>who</em> is doing <em>what</em> and <em>when</em></li>
+        <li>Task should take about 1–2 weeks (not too small, not too large)</li>
+      </ul>
+    </div>
+
+    <div class="topic" id="m7-pmbok">
+      <h3>PMBOK — 9 Project Management Knowledge Areas</h3>
+      <p>The <span class="key-term">PMBOK<span class="tooltip-box">Project Management Body of Knowledge — the PMI's comprehensive framework defining nine knowledge areas and five process groups for project management.</span></span> (Project Management Body of Knowledge) defines nine knowledge areas:</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Knowledge Area</th><th>Core Purpose</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Integration Management</strong></td><td>Coordinate all project elements; uses Earned Value Management (EVM) to measure performance</td></tr>
+            <tr><td>2</td><td><strong>Scope Management</strong></td><td>Define what is IN and OUT of project scope; includes WBS creation</td></tr>
+            <tr><td>3</td><td><strong>Time Management</strong></td><td>Activity definition, sequencing, duration estimating, schedule development and control</td></tr>
+            <tr><td>4</td><td><strong>Cost Management</strong></td><td>Resource planning, cost estimating, budgeting, and cost control</td></tr>
+            <tr><td>5</td><td><strong>Quality Management</strong></td><td>Quality planning, assurance, and control — ensures deliverables are fit for purpose</td></tr>
+            <tr><td>6</td><td><strong>Human Resource Management</strong></td><td>Plan, acquire, develop, and manage the project team</td></tr>
+            <tr><td>7</td><td><strong>Communication Management</strong></td><td>Plan, manage, and control all project information and communications</td></tr>
+            <tr><td>8</td><td><strong>Risk Management</strong></td><td>Identify, analyze, and respond to project risks; maximize positive events, minimize negative ones</td></tr>
+            <tr><td>9</td><td><strong>Procurement Management</strong></td><td>Acquire goods and services from outside the organization</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout memory">Mnemonic for 9 areas: <strong>IS TC QH CR P</strong> — Integration, Scope, Time, Cost, Quality, Human Resources, Communications, Risk, Procurement.</div>
+
+      <h4>Earned Value Management (EVM)</h4>
+      <p><span class="key-term">Earned Value<span class="tooltip-box">The amount of work completed, measured by the budgeted effort it was supposed to consume. Also called Budgeted Cost of Work Performed (BCWP).</span></span> is the amount of work completed measured according to the budgeted effort originally planned. As each task completes, its planned person-months are added to the earned value.</p>
+
+      <h4>Risk Management Process</h4>
+      <ol>
+        <li><strong>Risk Management Planning</strong> — Decide how to approach risk activities</li>
+        <li><strong>Risk Identification</strong> — Determine which risks might affect the project</li>
+        <li><strong>Qualitative Risk Analysis</strong> — Prioritize risks by likelihood and impact</li>
+        <li><strong>Quantitative Risk Analysis</strong> — Measure probability and financial impact</li>
+        <li><strong>Risk Response Planning</strong> — Develop strategies to enhance opportunities and reduce threats</li>
+        <li><strong>Risk Monitoring and Control</strong> — Track residual risks; identify new risks throughout the project</li>
+      </ol>
+    </div>
+
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 7</h4>
+      <ul>
+        <li>Software PM: deliver on time, within budget, meeting requirements</li>
+        <li>Software is intangible and non-standardised — making it harder to manage than physical engineering</li>
+        <li>Milestones = phase completion checkpoints; Deliverables = things handed to the customer</li>
+        <li>Adding people to a late project makes it later (Brooks's Law)</li>
+        <li>PMBOK defines 9 knowledge areas covering every aspect of project management</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. What is Brooks's Law? Why does adding people to a late project make it later?</div>
+        <div class="qa-answer">Brooks's Law states: "Adding manpower to a late software project makes it later." Reason: New team members need training time (unproductive period), and they increase communication overhead — the number of communication channels grows as n(n-1)/2 where n is team size. Existing members must stop productive work to train newcomers.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. Differentiate between a milestone and a deliverable with examples.</div>
+        <div class="qa-answer"><strong>Milestone:</strong> A checkpoint marking the end of a process activity — used by management to judge progress. Example: "System design review completed." <strong>Deliverable:</strong> A tangible result given to the customer. Example: SRS document, beta software release, user manual.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. Name any 5 of the 9 PMBOK knowledge areas and describe one briefly.</div>
+        <div class="qa-answer">Integration, Scope, Time, Cost, Quality, Human Resources, Communications, Risk, Procurement. Example: <strong>Risk Management</strong> involves identifying risks that might affect the project, analyzing their probability and impact, and developing response strategies to minimize negative effects and exploit positive ones.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODULE 8 — PERT / CPM
+     ============================================================ -->
+<section class="module" id="m8">
+  <div class="module-header" onclick="toggleModule('m8-body')">
+    <div class="module-icon">🗺️</div>
+    <div>
+      <div class="module-num">Module 8</div>
+      <h2>Activity Planning — PERT &amp; CPM</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m8" onclick="markDone(event,'m8')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m8-body">
+
+    <div class="topic">
+      <h3>Activity Networks</h3>
+      <p>Activity networks help us:</p>
+      <ul>
+        <li>Assess the feasibility of the planned project completion date</li>
+        <li>Identify when resources will need to be deployed to activities</li>
+        <li>Calculate when costs will be incurred</li>
+        <li>Co-ordinate and motivate the project team</li>
+      </ul>
+
+      <h4>Identifying Activities — Two Approaches</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Approach</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Work-Based (WBS)</strong></td><td>Draw up a Work Breakdown Structure — list all work items needed to complete the project</td></tr>
+            <tr><td><strong>Product-Based (PBS)</strong></td><td>List deliverables and intermediate products; identify order of creation; work out activities needed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3>PERT vs. CPM</h3>
+      <div class="exam-flag">PERT vs. CPM differences and the full CPM algorithm (ES, EF, LS, LF, Float, Critical Path) are heavily tested in project management topics.</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Aspect</th><th>PERT</th><th>CPM</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Full Name</strong></td><td>Program Evaluation and Review Technique</td><td>Critical Path Method</td></tr>
+            <tr><td><strong>Origin</strong></td><td>Developed for US Navy Polaris missile program, late 1950s</td><td>Developed by DuPont Chemical Co., published 1958</td></tr>
+            <tr><td><strong>Notation</strong></td><td>Activity-on-Node — activities are the boxes/nodes</td><td>Activity-on-Arrow — activities are the arrows/edges</td></tr>
+            <tr><td><strong>Time estimates</strong></td><td>Probabilistic (3 estimates: optimistic, most likely, pessimistic)</td><td>Deterministic (single time estimate per activity)</td></tr>
+            <tr><td><strong>Focus</strong></td><td>Time/schedule uncertainty</td><td>Time-cost trade-offs (crash analysis)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" id="m8-cpm">
+      <h3>CPM Algorithm — Step by Step</h3>
+      <p>CPM uses Activity-on-Arrow (AOA) notation:</p>
+      <ul>
+        <li><strong>Activities</strong> = Arrows (edges) — represent tasks requiring time/resources</li>
+        <li><strong>Events</strong> = Nodes (circles) — mark the start and end of activities</li>
+      </ul>
+
+      <h4>Key Time Values for Each Activity</h4>
+      <div class="formula-box">
+        <div class="formula-label">CPM Notation</div>
+        <strong>ES</strong> = Earliest Start Time &nbsp;|&nbsp; <strong>EF</strong> = Earliest Finish Time = ES + Duration<br>
+        <strong>LF</strong> = Latest Finish Time &nbsp;|&nbsp; <strong>LS</strong> = Latest Start Time = LF − Duration<br>
+        <strong>Float (Slack)</strong> = LF − ES − Duration &nbsp;=&nbsp; LS − ES &nbsp;=&nbsp; LF − EF
+      </div>
+
+      <h4>Step 1: Forward Pass (Calculate ES and EF)</h4>
+      <ul>
+        <li>Start at the beginning; work forward through the network</li>
+        <li>For each activity: <code>EF = ES + Duration</code></li>
+        <li>If multiple activities lead into a node: take the <strong>maximum EF</strong> of all incoming activities as the ES</li>
+        <li>The project completion time = maximum EF at the final node</li>
+      </ul>
+
+      <h4>Step 2: Backward Pass (Calculate LF and LS)</h4>
+      <ul>
+        <li>Start at the end; work backwards through the network</li>
+        <li>For the last activity: <code>LF = Project completion time</code></li>
+        <li>For each activity: <code>LS = LF − Duration</code></li>
+        <li>If multiple activities leave a node: take the <strong>minimum LS</strong> of all outgoing activities as the LF</li>
+      </ul>
+
+      <h4>Step 3: Calculate Float (Slack)</h4>
+      <div class="formula-box">
+        <div class="formula-label">Float Formula</div>
+        Float = LF − ES − Duration<br>
+        (Also = LS − ES, or = LF − EF)
+      </div>
+      <p>Float = how long an activity can be delayed without delaying the whole project.</p>
+
+      <h4>The Critical Path</h4>
+      <div class="definition-box">
+        <div class="def-label">Critical Path</div>
+        The path through the network with <strong>zero float on every activity</strong>. Any delay in a critical path activity delays the <em>entire project</em>. It is always the <strong>longest path</strong> through the project network.
+      </div>
+      <ul>
+        <li>There can be <strong>more than one</strong> critical path</li>
+        <li>Managers gain flexibility by identifying <strong>non-critical activities</strong> (those with float) and reallocating their resources</li>
+        <li><strong>Free Float:</strong> How long an activity can be delayed without affecting the earliest start of the next activity</li>
+        <li><strong>Interfering Float:</strong> Additional delay possible without affecting project completion, but affects the next activity's early start</li>
+        <li>Total Float = Free Float + Interfering Float</li>
+      </ul>
+
+      <h4>Types of Activity Links</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Link Type</th><th>Meaning</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Finish to Start (FS)</strong></td><td>Activity B starts after Activity A finishes</td><td>Testing starts after coding completes</td></tr>
+            <tr><td><strong>Start to Start (SS)</strong></td><td>Activity B starts when Activity A starts</td><td>Documentation starts when prototype testing starts</td></tr>
+            <tr><td><strong>Finish to Finish (FF)</strong></td><td>Activity B finishes when Activity A finishes</td><td>Documentation finishes when prototype testing finishes</td></tr>
+            <tr><td><strong>Start to Finish (SF)</strong></td><td>Activity A must start before Activity B can finish</td><td>Old system can finish operating once new system starts (cutover)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" id="m8-example">
+      <h3>Worked CPM Example — ABC Associates</h3>
+      <div class="exam-flag">Worked CPM examples with ES/EF/LS/LF/Float calculations are a standard exam question. Practice until the algorithm is automatic.</div>
+
+      <h4>Problem</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Activity</th><th>Predecessor</th><th>Duration (days)</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>—</td><td>2</td></tr>
+            <tr><td>B</td><td>A</td><td>15</td></tr>
+            <tr><td>C</td><td>A</td><td>10</td></tr>
+            <tr><td>D</td><td>A</td><td>13</td></tr>
+            <tr><td>E</td><td>A</td><td>18</td></tr>
+            <tr><td>F</td><td>C, D</td><td>15</td></tr>
+            <tr><td>G</td><td>B, F</td><td>10</td></tr>
+            <tr><td>H</td><td>G, E</td><td>5</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Step 1: Forward Pass</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Activity</th><th>ES</th><th>Duration</th><th>EF</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>0</td><td>2</td><td>2</td><td>Project start</td></tr>
+            <tr><td>B</td><td>2</td><td>15</td><td>17</td><td>After A</td></tr>
+            <tr><td>C</td><td>2</td><td>10</td><td>12</td><td>After A</td></tr>
+            <tr><td>D</td><td>2</td><td>13</td><td>15</td><td>After A</td></tr>
+            <tr><td>E</td><td>2</td><td>18</td><td>20</td><td>After A</td></tr>
+            <tr><td>F</td><td>max(12,15)=15</td><td>15</td><td>30</td><td>After C and D</td></tr>
+            <tr><td>G</td><td>max(17,30)=30</td><td>10</td><td>40</td><td>After B and F</td></tr>
+            <tr><td>H</td><td>max(40,20)=40</td><td>5</td><td>45</td><td>After G and E</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Project completion time = 45 days</strong></p>
+
+      <h4>Step 2: Backward Pass</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Activity</th><th>LF</th><th>Duration</th><th>LS</th><th>Float</th></tr></thead>
+          <tbody>
+            <tr><td>H</td><td>45</td><td>5</td><td>40</td><td>0</td></tr>
+            <tr><td>G</td><td>40</td><td>10</td><td>30</td><td>0</td></tr>
+            <tr><td>E</td><td>40</td><td>18</td><td>22</td><td>20</td></tr>
+            <tr><td>F</td><td>30</td><td>15</td><td>15</td><td>0</td></tr>
+            <tr><td>B</td><td>30</td><td>15</td><td>15</td><td>13</td></tr>
+            <tr><td>C</td><td>15</td><td>10</td><td>5</td><td>3</td></tr>
+            <tr><td>D</td><td>15</td><td>13</td><td>2</td><td>0</td></tr>
+            <tr><td>A</td><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p><strong>Critical Path (Float = 0):</strong> <code>A → D → F → G → H</code> = 2 + 13 + 15 + 10 + 5 = <strong>45 days</strong></p>
+
+      <div class="callout connect">Notice that Activity E (18 days) has 20 days of float — it can be delayed by up to 20 days without delaying the project. Its resources could be reallocated to critical path activities if needed.</div>
+    </div>
+
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 8</h4>
+      <ul>
+        <li>PERT = Activity-on-Node, probabilistic; CPM = Activity-on-Arrow, deterministic</li>
+        <li>Forward pass → ES and EF; Backward pass → LF and LS</li>
+        <li>Float = LF − ES − Duration; Zero float = Critical Activity</li>
+        <li>Critical Path = longest path = sequence of zero-float activities</li>
+        <li>Activities with float give managers scheduling flexibility</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. Define Float (Slack). What does zero float mean for an activity?</div>
+        <div class="qa-answer">Float is the amount of time an activity can be delayed without delaying the overall project completion. Formula: Float = LF − ES − Duration. Zero float means the activity is on the Critical Path — any delay in it directly delays the project.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. What is the Critical Path and why is it important to project managers?</div>
+        <div class="qa-answer">The Critical Path is the sequence of activities with zero float that determines the minimum project duration. It is important because: (1) Any delay on the critical path delays the whole project. (2) It identifies where to focus attention and resources. (3) It shows non-critical activities whose resources can be reallocated.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. Activity X has ES=5, Duration=10, LF=30. Calculate EF, LS, and Float.</div>
+        <div class="qa-answer">EF = ES + Duration = 5 + 10 = <strong>15</strong>. LS = LF − Duration = 30 − 10 = <strong>20</strong>. Float = LF − ES − Duration = 30 − 5 − 10 = <strong>15 days</strong>. Activity X is NOT on the critical path (has 15 days of float).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MODULE 9 — COCOMO
+     ============================================================ -->
+<section class="module" id="m9">
+  <div class="module-header" onclick="toggleModule('m9-body')">
+    <div class="module-icon">🔢</div>
+    <div>
+      <div class="module-num">Module 9</div>
+      <h2>COCOMO — Cost Estimation</h2>
+    </div>
+    <input type="checkbox" class="progress-check" data-id="m9" onclick="markDone(event,'m9')" aria-label="Mark done">
+    <button class="collapse-btn" aria-label="Collapse module">▼</button>
+  </div>
+  <div class="module-body" id="m9-body">
+
+    <div class="topic">
+      <h3>Introduction to COCOMO</h3>
+      <div class="definition-box">
+        <div class="def-label">COCOMO Definition</div>
+        <strong>COCOMO</strong> = <strong>CO</strong>nstructive <strong>CO</strong>st <strong>MO</strong>del. Developed by <strong>Barry Boehm in 1981</strong>. A procedural cost estimation model that predicts the <strong>effort, time, and team size</strong> required for a software project based on software size (measured in KLOC — Kilo Lines of Code).
+      </div>
+
+      <h4>Three Project Categories</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Characteristics</th><th>Examples</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Organic</strong></td>
+              <td>Small teams, familiar environment, <strong>stable, well-understood requirements</strong>. Least complex.</td>
+              <td>Simple inventory systems, small office automation tools</td>
+            </tr>
+            <tr>
+              <td><strong>Semi-Detached</strong></td>
+              <td>Medium-sized teams with <strong>mixed experience</strong>. Mix of rigid and flexible requirements.</td>
+              <td>Database systems, compilers, specialized processing systems</td>
+            </tr>
+            <tr>
+              <td><strong>Embedded</strong></td>
+              <td>Tight constraints (hardware, software, legal). <strong>Very complex</strong>. Highest risk.</td>
+              <td>Air traffic control, banking systems, medical software, avionics</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="exam-flag">The three project categories and their characteristics are commonly tested. Be able to classify a given scenario into the correct category.</div>
+    </div>
+
+    <div class="topic">
+      <h3>Three Levels of COCOMO</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Level</th><th>Inputs</th><th>Use Case</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Basic COCOMO</strong></td><td>Software size only (KLOC)</td><td>Quick "ballpark" estimation at early stages</td></tr>
+            <tr><td><strong>Intermediate COCOMO</strong></td><td>KLOC + 15 Cost Drivers (EAF)</td><td>More refined estimate adjusting for project environment</td></tr>
+            <tr><td><strong>Detailed COCOMO</strong></td><td>KLOC + cost drivers per SDLC phase</td><td>Most accurate — applies different drivers to each development phase</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" id="m9-formula">
+      <h3>Basic COCOMO Equations</h3>
+      <div class="formula-box">
+        <div class="formula-label">Basic COCOMO Formulas</div>
+        <strong>Effort:</strong> &nbsp; E = a × (KLOC)<sup>b</sup> &nbsp;&nbsp; [Person-Months]<br><br>
+        <strong>Development Time:</strong> &nbsp; D = c × (E)<sup>d</sup> &nbsp;&nbsp; [Months]<br><br>
+        <strong>Team Size:</strong> &nbsp; P = E / D &nbsp;&nbsp; [People]
+      </div>
+
+      <h4>COCOMO Constants Table</h4>
+      <div class="exam-flag">You MUST memorize this constants table. Expect a calculation question on the exam.</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Project Type</th><th>a</th><th>b</th><th>c</th><th>d</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Organic</strong></td><td>2.4</td><td>1.05</td><td>2.5</td><td>0.38</td></tr>
+            <tr><td><strong>Semi-Detached</strong></td><td>3.0</td><td>1.12</td><td>2.5</td><td>0.35</td></tr>
+            <tr><td><strong>Embedded</strong></td><td>3.6</td><td>1.20</td><td>2.5</td><td>0.32</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic" id="m9-example">
+      <h3>Worked COCOMO Example — Payroll System</h3>
+      <div class="definition-box">
+        <div class="def-label">Scenario</div>
+        A company is developing a simple internal payroll system (<strong>Organic</strong> type). Estimated size: <strong>32,000 lines of code (32 KLOC)</strong>.
+      </div>
+
+      <h4>Step 1: Calculate Effort</h4>
+      <div class="formula-box">
+        <div class="formula-label">Effort Calculation</div>
+        E = 2.4 × (32)<sup>1.05</sup> ≈ 2.4 × 37.9 ≈ <strong>91 Person-Months</strong>
+      </div>
+
+      <h4>Step 2: Calculate Development Time</h4>
+      <div class="formula-box">
+        <div class="formula-label">Development Time Calculation</div>
+        D = 2.5 × (91)<sup>0.38</sup> ≈ 2.5 × 5.6 ≈ <strong>14 Months</strong>
+      </div>
+
+      <h4>Step 3: Calculate Team Size</h4>
+      <div class="formula-box">
+        <div class="formula-label">Team Size Calculation</div>
+        P = E / D = 91 / 14 ≈ <strong>6.5 → 6 to 7 People</strong>
+      </div>
+
+      <div class="callout tip"><strong>Conclusion:</strong> The payroll system will require approximately 91 person-months of effort, take about 14 months to complete, with a team of 6–7 people.</div>
+    </div>
+
+    <div class="topic">
+      <h3>Intermediate COCOMO — Cost Drivers</h3>
+      <p>Intermediate COCOMO introduces the <span class="key-term">Effort Adjustment Factor (EAF)<span class="tooltip-box">A multiplier derived from 15 cost drivers that adjusts the basic COCOMO estimate to account for project-specific conditions.</span></span>:</p>
+
+      <div class="formula-box">
+        <div class="formula-label">Intermediate COCOMO Formula</div>
+        E = a × (KLOC)<sup>b</sup> × <strong>EAF</strong>
+      </div>
+
+      <h4>The 15 Cost Driver Categories</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Examples</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Product Attributes</strong></td><td>Required reliability, database size</td></tr>
+            <tr><td><strong>Hardware Attributes</strong></td><td>Execution time constraints, memory constraints</td></tr>
+            <tr><td><strong>Personnel Attributes</strong></td><td>Analyst capability, application experience, programmer capability</td></tr>
+            <tr><td><strong>Project Attributes</strong></td><td>Use of software tools, schedule constraints, development environment</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="topic">
+      <h3>Advantages &amp; Disadvantages of COCOMO</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>✅ Advantages</th><th>❌ Disadvantages</th></tr></thead>
+          <tbody>
+            <tr><td>Easy to understand and calculate</td><td>Over-reliant on KLOC — hard to estimate size accurately at project start</td></tr>
+            <tr><td>Provides a clear, historical basis for estimates</td><td>Ignores modern rapid-development tools and code reuse</td></tr>
+            <tr><td>The math is transparent, repeatable, and auditable</td><td>Assumes the project stays in one category throughout its life</td></tr>
+            <tr><td>Scales from Basic to Detailed levels</td><td>Does not account for non-sequential or agile life cycles</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout tip"><strong>COCOMO II</strong> was later released to address modern practices: non-sequential life cycles, code reuse, COTS (Commercial Off-The-Shelf) components, and incremental development.</div>
+    </div>
+
+    <div class="takeaways">
+      <h4>Key Takeaways — Module 9</h4>
+      <ul>
+        <li>COCOMO = Constructive Cost Model by Barry Boehm (1981); uses KLOC as primary input</li>
+        <li>Three categories: Organic (simple), Semi-Detached (medium), Embedded (complex)</li>
+        <li>Three formulas: Effort (E), Time (D), People (P)</li>
+        <li>Constants differ per category — a, b for Effort; c, d for Time</li>
+        <li>Intermediate COCOMO adds EAF from 15 cost drivers for more accurate estimates</li>
+      </ul>
+    </div>
+
+    <div class="qa-section">
+      <h4>✏️ Self-Check Questions</h4>
+      <div class="qa-item">
+        <div class="qa-question">1. What does COCOMO stand for and who developed it?</div>
+        <div class="qa-answer">COCOMO stands for <strong>CO</strong>nstructive <strong>CO</strong>st <strong>MO</strong>del. It was developed by <strong>Barry Boehm in 1981</strong>. It predicts software development effort, duration, and team size based on the size of the software in KLOC.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">2. A project is estimated at 50 KLOC of Organic type. Calculate the Effort, Development Time, and Team Size.</div>
+        <div class="qa-answer">
+          <strong>Effort:</strong> E = 2.4 × (50)<sup>1.05</sup> ≈ 2.4 × 57.4 ≈ <strong>137.8 Person-Months</strong><br>
+          <strong>Time:</strong> D = 2.5 × (137.8)<sup>0.38</sup> ≈ 2.5 × 6.6 ≈ <strong>16.5 Months</strong><br>
+          <strong>People:</strong> P = 137.8 / 16.5 ≈ <strong>8.4 → 8 to 9 people</strong>
+        </div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-question">3. What is the key difference between Basic, Intermediate, and Detailed COCOMO?</div>
+        <div class="qa-answer"><strong>Basic</strong> uses only KLOC for a rough estimate. <strong>Intermediate</strong> adds 15 Cost Drivers through an Effort Adjustment Factor (EAF) for a more calibrated estimate. <strong>Detailed</strong> applies different cost drivers to each SDLC phase (analysis, design, coding, testing) for the most granular and accurate estimate.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FLASHCARD SECTION
+     ============================================================ -->
+<section id="flashcard-section" style="margin-bottom:56px;">
+  <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:24px 28px;box-shadow:var(--shadow);">
+    <h2 style="font-family:'Lora',serif;font-size:1.2rem;color:var(--heading);margin-bottom:6px;">🃏 Flashcard Mode</h2>
+    <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:16px;">Click any card to flip it and reveal the definition. Great for quick revision!</p>
+    <div class="flashcard-grid" id="flashcard-grid"></div>
+  </div>
+</section>
+
+
+<footer style="text-align:center;padding:32px 20px 48px;font-size:.85rem;color:var(--text-muted);border-top:1px solid var(--border);margin-top:24px;">
+  <p>Found this useful? Have questions, or want the underlying source notes?</p>
+  <p>
+    <a href="mailto:khawar89@gmail.com" style="color:var(--accent);">khawar89@gmail.com</a>
+    &nbsp;·&nbsp;
+    <a href="https://www.linkedin.com/in/khawar-naeem-203a6524/" target="_blank" rel="noopener" style="color:var(--accent);">LinkedIn</a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/khawar89/Software_Engineering_Summary_html" target="_blank" rel="noopener" style="color:var(--accent);">GitHub repo</a>
+  </p>
+  <p style="margin-top:8px;">Released under the MIT License.</p>
+</footer>
+
+</div><!-- end content-inner -->
+</main>
+
+<!-- Back to Top -->
+<button id="back-top" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// ─────────────────────────────────────────────
+// MERMAID INIT
+// ─────────────────────────────────────────────
+mermaid.initialize({
+  startOnLoad: true,
+  theme: document.body.classList.contains('dark') ? 'dark' : 'default',
+  securityLevel: 'loose',
+  fontFamily: 'Inter, sans-serif'
+});
+
+// ─────────────────────────────────────────────
+// DARK MODE
+// ─────────────────────────────────────────────
+function toggleDark() {
+  document.body.classList.toggle('dark');
+  const dark = document.body.classList.contains('dark');
+  localStorage.setItem('se-dark', dark ? '1' : '0');
+  document.getElementById('dark-btn').textContent = dark ? '☀️ Light' : '🌙 Dark';
+}
+(function initDark() {
+  if (localStorage.getItem('se-dark') === '1') {
+    document.body.classList.add('dark');
+    document.getElementById('dark-btn').textContent = '☀️ Light';
+  }
+})();
+
+// ─────────────────────────────────────────────
+// COLLAPSE / EXPAND MODULES
+// ─────────────────────────────────────────────
+function toggleModule(bodyId) {
+  const body = document.getElementById(bodyId);
+  const btn = body.closest('.module').querySelector('.collapse-btn');
+  if (!body) return;
+  const collapsed = body.classList.toggle('collapsed');
+  btn.classList.toggle('collapsed', collapsed);
+}
+
+function expandAll() {
+  document.querySelectorAll('.module-body').forEach(b => {
+    b.classList.remove('collapsed');
+    b.closest('.module').querySelector('.collapse-btn').classList.remove('collapsed');
+  });
+}
+
+function collapseAll() {
+  document.querySelectorAll('.module-body').forEach(b => {
+    b.classList.add('collapsed');
+    b.closest('.module').querySelector('.collapse-btn').classList.add('collapsed');
+  });
+}
+
+// ─────────────────────────────────────────────
+// PROGRESS TRACKER
+// ─────────────────────────────────────────────
+function markDone(event, id) {
+  event.stopPropagation();
+  const checked = event.target.checked;
+  // sync all checkboxes with same data-id
+  document.querySelectorAll(`.progress-check[data-id="${id}"]`).forEach(cb => {
+    cb.checked = checked;
+  });
+  // save to localStorage
+  const saved = JSON.parse(localStorage.getItem('se-progress') || '{}');
+  saved[id] = checked;
+  localStorage.setItem('se-progress', JSON.stringify(saved));
+  // update sidebar style
+  const tocItem = document.getElementById('toc-' + id);
+  if (tocItem) tocItem.classList.toggle('done', checked);
+  updateProgressBar();
+}
+
+function loadProgress() {
+  const saved = JSON.parse(localStorage.getItem('se-progress') || '{}');
+  Object.entries(saved).forEach(([id, checked]) => {
+    document.querySelectorAll(`.progress-check[data-id="${id}"]`).forEach(cb => {
+      cb.checked = checked;
+    });
+    const tocItem = document.getElementById('toc-' + id);
+    if (tocItem) tocItem.classList.toggle('done', checked);
+  });
+  updateProgressBar();
+}
+
+function updateProgressBar() {
+  const allChecks = document.querySelectorAll('.module-header .progress-check');
+  const doneCount = [...allChecks].filter(c => c.checked).length;
+  const pct = allChecks.length > 0 ? (doneCount / allChecks.length) * 100 : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+// ─────────────────────────────────────────────
+// SMOOTH SCROLL & TOC HIGHLIGHT
+// ─────────────────────────────────────────────
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // close sidebar on mobile
+    if (window.innerWidth < 900) {
+      document.getElementById('sidebar').classList.remove('open');
+    }
+  }
+}
+
+// Active TOC highlighting on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      document.querySelectorAll('.toc-item').forEach(item => item.classList.remove('active'));
+      const active = document.querySelector(`.toc-item[onclick*="${id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { rootMargin: '-60px 0px -60% 0px', threshold: 0 });
+
+document.querySelectorAll('.module').forEach(el => observer.observe(el));
+
+// ─────────────────────────────────────────────
+// SIDEBAR TOGGLE (mobile)
+// ─────────────────────────────────────────────
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ─────────────────────────────────────────────
+// Q&A DRAWERS
+// ─────────────────────────────────────────────
+document.querySelectorAll('.qa-question').forEach(q => {
+  q.addEventListener('click', () => {
+    q.closest('.qa-item').classList.toggle('open');
+  });
+});
+
+// ─────────────────────────────────────────────
+// SEARCH
+// ─────────────────────────────────────────────
+let searchTimeout;
+function doSearch(query) {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    // Clear previous highlights
+    document.querySelectorAll('mark.search-hl').forEach(m => {
+      const parent = m.parentNode;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    });
+
+    if (!query || query.length < 2) return;
+
+    const q = query.toLowerCase();
+    const walker = document.createTreeWalker(
+      document.getElementById('main'),
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode(node) {
+          if (['SCRIPT','STYLE','INPUT','MARK','TEXTAREA'].includes(node.parentNode.nodeName)) return NodeFilter.FILTER_REJECT;
+          return node.textContent.toLowerCase().includes(q) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        }
+      }
+    );
+
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+
+    nodes.forEach(node => {
+      const text = node.textContent;
+      const lower = text.toLowerCase();
+      let idx = lower.indexOf(q);
+      if (idx === -1) return;
+
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      while (idx !== -1) {
+        frag.appendChild(document.createTextNode(text.slice(last, idx)));
+        const mark = document.createElement('mark');
+        mark.className = 'search-hl';
+        mark.textContent = text.slice(idx, idx + q.length);
+        frag.appendChild(mark);
+        last = idx + q.length;
+        idx = lower.indexOf(q, last);
+      }
+      frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+
+    // Scroll to first highlight
+    const first = document.querySelector('mark.search-hl');
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 300);
+}
+
+// ─────────────────────────────────────────────
+// BACK TO TOP
+// ─────────────────────────────────────────────
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('back-top');
+  btn.classList.toggle('visible', window.scrollY > 400);
+});
+
+// ─────────────────────────────────────────────
+// FLASHCARDS DATA
+// ─────────────────────────────────────────────
+const flashcards = [
+  { front: "Software Engineering", back: "The application of a systematic, disciplined, quantifiable approach to the development, operation, and maintenance of software. (IEEE)" },
+  { front: "Software Crisis (1968)", back: "Historical situation where software projects routinely ran over budget, delivered late, and failed to meet user needs due to lack of engineering discipline." },
+  { front: "SDLC", back: "Software Development Life Cycle — structured sequence of phases: Requirements → Design → Implementation → Testing → Deployment → Maintenance." },
+  { front: "Waterfall Model", back: "Sequential process model where each phase must be completed before the next begins. Best for stable, well-understood requirements." },
+  { front: "Spiral Model", back: "Risk-driven iterative model combining waterfall and prototyping. Each loop passes through: Determine objectives → Identify risks → Develop & test → Plan next loop." },
+  { front: "Agile Manifesto", back: "4 values: Individuals & interactions > processes; Working software > documentation; Customer collaboration > contract; Responding to change > following a plan." },
+  { front: "Scrum", back: "Agile framework using time-boxed Sprints (2-4 weeks). Roles: Product Owner, Scrum Master, Dev Team. Events: Sprint, Planning, Daily Scrum, Review, Retrospective." },
+  { front: "Sprint", back: "A time-boxed development cycle (2–4 weeks) in Scrum that delivers a working, usable product increment." },
+  { front: "Product Backlog", back: "Prioritized list of all features, changes, and fixes needed for a product. Owned and managed by the Product Owner." },
+  { front: "Velocity (Scrum)", back: "The amount of work (story points) a Scrum team completes per sprint. Used to predict future sprint capacity." },
+  { front: "Pair Programming (XP)", back: "Two developers work at one workstation: Driver writes code, Observer reviews. Reduces defects and improves design." },
+  { front: "Test-Driven Development", back: "XP practice: Write the automated test BEFORE writing the code. Ensures every feature has a test and guides design." },
+  { front: "Refactoring", back: "Restructuring existing code without changing its external behavior, to improve readability and reduce complexity." },
+  { front: "Requirements Elicitation", back: "The process of discovering requirements for a system through communication with customers, users, and stakeholders." },
+  { front: "Functional Requirement", back: "Describes WHAT the system should do — a specific function or service the system must provide." },
+  { front: "Non-Functional Requirement", back: "Describes HOW WELL the system performs — quality constraints like performance, security, reliability, usability." },
+  { front: "Verification vs Validation", back: "Verification: 'Are we building the product right?' (conforms to spec). Validation: 'Are we building the right product?' (meets user needs)." },
+  { front: "Black Box Testing", back: "Tests functionality without knowledge of internal code. Based on requirements and I/O. Used in system and acceptance testing." },
+  { front: "White Box Testing", back: "Tests internal logic and code structure. Requires knowledge of source code. Used in unit and integration testing." },
+  { front: "Unit Testing", back: "Testing individual modules/components in isolation. Uses white box approach. Performed by developers." },
+  { front: "Integration Testing", back: "Testing combined modules to find interface errors. Types: Big Bang, Top-Down, Bottom-Up, Mixed." },
+  { front: "Regression Testing", back: "Re-running previously passing tests after a change to ensure no new bugs were introduced." },
+  { front: "Error vs Fault vs Failure", back: "Error = human mistake. Fault = defect in code caused by error. Failure = observable deviation from expected behavior when fault is triggered." },
+  { front: "Critical Path", back: "Sequence of activities with zero float. Any delay in a critical path activity delays the entire project. Always the longest path." },
+  { front: "Float (Slack)", back: "The amount of time an activity can be delayed without delaying the project. Formula: LF − ES − Duration." },
+  { front: "COCOMO", back: "Constructive Cost Model (Boehm, 1981). Estimates Effort (E = a×KLOC^b), Time (D = c×E^d), and People (P = E/D) from KLOC." },
+  { front: "COCOMO Categories", back: "Organic (simple, small team) → a=2.4, b=1.05. Semi-Detached (mixed) → a=3.0, b=1.12. Embedded (complex, tight constraints) → a=3.6, b=1.20." },
+  { front: "Brooks's Law", back: "'Adding manpower to a late software project makes it later.' New members need training and increase communication overhead." },
+  { front: "Milestone vs Deliverable", back: "Milestone = end-point of a process activity (internal progress marker). Deliverable = tangible output given to the customer." },
+  { front: "PMBOK 9 Areas", back: "Integration, Scope, Time, Cost, Quality, Human Resources, Communications, Risk, Procurement." },
+  { front: "Earned Value (EVM)", back: "Budgeted Cost of Work Performed — measures project progress in terms of planned person-months for completed tasks." },
+  { front: "Ethnography in RE", back: "Observing users in their natural work environment to discover actual (vs. stated) requirements. Finds implicit, hidden needs." },
+  { front: "User Story (Scrum/XP)", back: "Template: 'As a [user], I want [goal], so that [reason].' Drives features and acceptance tests in Agile." },
+  { front: "CRC Cards (XP)", back: "Class-Responsibility-Collaborator cards — a simple design tool listing class name, what it does, and other classes it interacts with." },
+  { front: "Daily Scrum", back: "15-minute daily standup. 3 questions: (1) What did I do yesterday? (2) What will I do today? (3) What is blocking me?" },
+];
+
+// Render flashcards
+(function renderFlashcards() {
+  const grid = document.getElementById('flashcard-grid');
+  flashcards.forEach(fc => {
+    const card = document.createElement('div');
+    card.className = 'flashcard';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', fc.front + ' — click to flip');
+    card.innerHTML = `
+      <div class="flashcard-inner">
+        <div class="flashcard-front">${fc.front}</div>
+        <div class="flashcard-back">${fc.back}</div>
+      </div>`;
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    card.addEventListener('keypress', e => { if (e.key === 'Enter' || e.key === ' ') card.classList.toggle('flipped'); });
+    grid.appendChild(card);
+  });
+})();
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadProgress();
+  updateProgressBar();
+});
+loadProgress(); // also call immediately in case DOM already ready
+</script>
+</body>
+</html>
+
